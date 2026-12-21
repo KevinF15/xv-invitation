@@ -1,0 +1,85 @@
+---
+import { Image } from "astro:assets";
+import calendarioImg from "../../assets/12_calendario.webp";
+import marcoContador from "../../assets/06_marco_contador.webp";
+import { eventConfig } from "../../config/event";
+import SectionHeader from "../../components/SectionHeader.astro";
+import "./date-countdown.css";
+---
+
+<section
+	id="seccion-fecha"
+	class="date-section px-4 py-10"
+	aria-labelledby="seccion-fecha-heading"
+	data-reception-iso={eventConfig.dates.receptionISO}
+	data-entrance-iso={eventConfig.dates.entranceISO}
+>
+	<SectionHeader id="seccion-fecha-heading" title="La Fecha Mágica" />
+
+	<!-- Calendario ilustrado de Febrero 2027 -->
+	<div class="calendar-artwork-wrap reveal-card">
+		<Image
+			src={calendarioImg}
+			width={900}
+			format="webp"
+			quality={88}
+			loading="lazy"
+			decoding="async"
+			alt="Calendario ilustrado de Febrero 2027 resaltando el Sábado 13"
+			class="calendar-artwork-img"
+		/>
+
+		<p class="date-display-text mt-3 text-center font-display font-bold text-gold-gradient tracking-wide">
+			{eventConfig.dates.displayDate}
+		</p>
+	</div>
+
+	<!-- Contador inteligente -->
+	<div class="mt-8 text-center reveal-card">
+		<h3 id="countdown-title" class="countdown-title text-shadow-soft">
+			El tiempo corre... ¡No llegues tarde!
+		</h3>
+
+		<div id="countdown-frame-wrap" class="countdown-frame-wrap mt-4">
+			<Image
+				src={marcoContador}
+				width={900}
+				format="webp"
+				quality={86}
+				loading="lazy"
+				decoding="async"
+				alt="Marco mágico del contador regresivo"
+				class="w-full h-auto block select-none pointer-events-none"
+			/>
+
+			<div id="countdown-windows" class="countdown-windows-grid" role="timer" aria-live="off">
+				<div id="cd-days-box" class="countdown-window">
+					<span id="cd-days" class="countdown-digit">00</span>
+					<span class="countdown-label">Días</span>
+				</div>
+				<div class="countdown-window">
+					<span id="cd-hours" class="countdown-digit">00</span>
+					<span class="countdown-label">Horas</span>
+				</div>
+				<div class="countdown-window">
+					<span id="cd-minutes" class="countdown-digit">00</span>
+					<span class="countdown-label">Min</span>
+				</div>
+				<div class="countdown-window">
+					<span id="cd-seconds" class="countdown-digit">00</span>
+					<span class="countdown-label">Seg</span>
+				</div>
+			</div>
+		</div>
+
+		<div id="countdown-live-msg" class="countdown-live-banner hidden" aria-live="polite">
+			<p class="countdown-live-text font-display font-bold text-royal-gradient leading-snug">
+				¡Bienvenidos a la gran noche de Arianna y Arianny!
+			</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	import "./date-countdown.ts";
+</script>

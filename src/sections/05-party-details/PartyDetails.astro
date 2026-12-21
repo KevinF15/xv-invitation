@@ -1,0 +1,61 @@
+---
+import { Image } from "astro:assets";
+import iconoVestimenta from "../../assets/08_icono_vestimenta.webp";
+import iconoSobres from "../../assets/09_icono_sobres.webp";
+import SectionHeader from "../../components/SectionHeader.astro";
+import "./party-details.css";
+---
+
+<section
+	id="seccion-fiesta"
+	class="party-section px-4 py-10"
+	aria-labelledby="seccion-fiesta-heading"
+>
+	<SectionHeader id="seccion-fiesta-heading" title="Sobre la Fiesta" />
+
+	<div class="grid grid-cols-1 gap-5">
+		<!-- Tarjeta 5.1: Código de Vestimenta -->
+		<article class="royal-glass-card party-card rounded-2xl p-5 text-center reveal-card">
+			<div class="party-icon-wrap">
+				<Image
+					src={iconoVestimenta}
+					width={320}
+					format="webp"
+					quality={86}
+					loading="lazy"
+					decoding="async"
+					alt="Código de vestimenta formal y tonos reservados"
+					class="party-icon-img"
+				/>
+			</div>
+			<h3 class="font-display text-lg font-bold text-gold-gradient mt-3">
+				Código de Vestimenta: Formal
+			</h3>
+			<p class="mt-2.5 font-serif text-base leading-relaxed text-alice-pearl/95 text-shadow-soft">
+				Evitar tonos morados y azul celeste (reservados exclusivamente para Arianna y Arianny).
+			</p>
+		</article>
+
+		<!-- Tarjeta 5.2: Lluvia de Sobres -->
+		<article class="royal-glass-card party-card rounded-2xl p-5 text-center reveal-card">
+			<div class="party-icon-wrap">
+				<Image
+					src={iconoSobres}
+					width={320}
+					format="webp"
+					quality={86}
+					loading="lazy"
+					decoding="async"
+					alt="Sobre de terciopelo sellado para lluvia de sobres"
+					class="party-icon-img"
+				/>
+			</div>
+			<h3 class="font-display text-lg font-bold text-royal-gradient mt-3">
+				Lluvia de Sobres
+			</h3>
+			<p class="mt-2.5 font-serif text-base leading-relaxed text-alice-pearl/95 text-shadow-soft">
+				Tu compañía es nuestro mejor regalo en este día tan especial. Si deseas tener un detalle adicional con nosotras, contaremos con un buzón de Lluvia de Sobres en la recepción.
+			</p>
+		</article>
+	</div>
+</section>

@@ -1,0 +1,107 @@
+---
+import { Image } from "astro:assets";
+import escudoCentral from "../../assets/03_escudo_central.webp";
+import { eventConfig } from "../../config/event";
+import "./splash-screen.css";
+---
+
+<div
+	id="splash-screen"
+	class="splash-screen"
+	role="status"
+	aria-live="polite"
+	aria-label="Cargando invitación mágica"
+>
+	<div id="splash-burst" class="splash-burst" aria-hidden="true"></div>
+
+	<div class="splash-stars" aria-hidden="true">
+		<span class="splash-star splash-star--1"></span>
+		<span class="splash-star splash-star--2"></span>
+		<span class="splash-star splash-star--3"></span>
+		<span class="splash-star splash-star--4"></span>
+		<span class="splash-star splash-star--5"></span>
+		<span class="splash-star splash-star--6"></span>
+		<span class="splash-star splash-star--7"></span>
+		<span class="splash-star splash-star--8"></span>
+	</div>
+
+	<div id="splash-card" class="splash-card">
+		<div class="splash-emblem">
+			<div class="splash-halo" aria-hidden="true"></div>
+
+			<svg class="splash-ring splash-ring--outer" viewBox="0 0 220 220" aria-hidden="true">
+				<defs>
+					<linearGradient id="splashGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+						<stop offset="0%" stop-color="#f5c767" stop-opacity="0.92" />
+						<stop offset="50%" stop-color="#fff3c4" stop-opacity="0.55" />
+						<stop offset="100%" stop-color="#d49b35" stop-opacity="0.9" />
+					</linearGradient>
+				</defs>
+				<circle
+					cx="110"
+					cy="110"
+					r="102"
+					fill="none"
+					stroke="url(#splashGoldGrad)"
+					stroke-width="1.2"
+					stroke-dasharray="5 6"
+				/>
+				<path d="M110 1 L113 8 L120 11 L113 14 L110 21 L107 14 L100 11 L107 8 Z" fill="#f5c767" />
+				<path d="M219 110 L212 113 L209 120 L206 113 L199 110 L206 107 L209 100 L212 107 Z" fill="#f5c767" />
+				<path d="M110 219 L107 212 L100 209 L107 206 L110 199 L113 206 L120 209 L113 212 Z" fill="#f5c767" />
+				<path d="M1 110 L8 107 L11 100 L14 107 L21 110 L14 113 L11 120 L8 113 Z" fill="#f5c767" />
+			</svg>
+
+			<svg class="splash-ring splash-ring--inner" viewBox="0 0 180 180" aria-hidden="true">
+				<defs>
+					<linearGradient id="splashSkyGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+						<stop offset="0%" stop-color="#72ddf7" stop-opacity="0.88" />
+						<stop offset="50%" stop-color="#e2e8f0" stop-opacity="0.45" />
+						<stop offset="100%" stop-color="#9b5de5" stop-opacity="0.85" />
+					</linearGradient>
+				</defs>
+				<circle
+					cx="90"
+					cy="90"
+					r="82"
+					fill="none"
+					stroke="url(#splashSkyGrad)"
+					stroke-width="1.2"
+					stroke-dasharray="28 10 4 10"
+				/>
+			</svg>
+
+			<div class="splash-crest-wrap">
+				<Image
+					src={escudoCentral}
+					width={360}
+					format="webp"
+					quality={90}
+					loading="eager"
+					decoding="sync"
+					alt="Escudo fusionado de Rapunzel y Alicia"
+					class="splash-crest-img"
+				/>
+			</div>
+		</div>
+
+		<p class="splash-eyebrow">Nuestros XV Años</p>
+		<p class="splash-names text-royal-gradient">{eventConfig.twins.shortPair}</p>
+
+		<div class="splash-progress-wrap" aria-hidden="true">
+			<div class="splash-progress-track">
+				<div id="splash-progress-fill" class="splash-progress-fill">
+					<span class="splash-progress-spark"></span>
+				</div>
+			</div>
+		</div>
+
+		<p id="splash-status-text" class="splash-status-text">
+			Preparando el grimorio mágico...
+		</p>
+	</div>
+</div>
+
+<script>
+	import "./splash-screen.ts";
+</script>

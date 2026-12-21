@@ -1,0 +1,155 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import "./magic-button.css";
+
+interface Props {
+	id?: string;
+	type?: "button" | "submit" | "reset";
+	href?: string;
+	target?: string;
+	rel?: string;
+	image: ImageMetadata;
+	alt?: string;
+	width?: number;
+	sparkles?: boolean;
+	class?: string;
+}
+
+interface SparkleSpec {
+	x: string;
+	y: string;
+	size: string;
+	dx: string;
+	dy: string;
+	delay: string;
+}
+
+const {
+	id,
+	type = "button",
+	href,
+	target,
+	rel,
+	image,
+	alt = "",
+	width = 960,
+	sparkles = true,
+	class: className = "",
+} = Astro.props;
+
+const optimizedImage = await getImage({
+	src: image,
+	width,
+	format: "webp",
+	quality: 90,
+});
+
+const goldSparkles: SparkleSpec[] = [
+	// Left curve & lantern edge
+	{ x: "6%", y: "48%", size: "6px", dx: "-13px", dy: "-3px", delay: "0.02s" },
+	{ x: "7%", y: "34%", size: "5px", dx: "-11px", dy: "-9px", delay: "0.06s" },
+	{ x: "7%", y: "64%", size: "6px", dx: "-12px", dy: "8px", delay: "0.08s" },
+	{ x: "9%", y: "24%", size: "4px", dx: "-9px", dy: "-11px", delay: "0.11s" },
+	{ x: "9%", y: "76%", size: "5px", dx: "-10px", dy: "10px", delay: "0.14s" },
+	{ x: "11%", y: "42%", size: "4px", dx: "-8px", dy: "-6px", delay: "0.12s" },
+	{ x: "11%", y: "58%", size: "5px", dx: "-8px", dy: "7px", delay: "0.16s" },
+	// Top-left rail spread to center
+	{ x: "14%", y: "18%", size: "6px", dx: "-7px", dy: "-12px", delay: "0.18s" },
+	{ x: "20%", y: "16%", size: "4px", dx: "-4px", dy: "-11px", delay: "0.22s" },
+	{ x: "25%", y: "19%", size: "7px", dx: "-2px", dy: "-13px", delay: "0.27s" },
+	{ x: "31%", y: "15%", size: "4px", dx: "2px", dy: "-10px", delay: "0.33s" },
+	{ x: "37%", y: "18%", size: "6px", dx: "3px", dy: "-12px", delay: "0.39s" },
+	{ x: "43%", y: "16%", size: "5px", dx: "4px", dy: "-11px", delay: "0.45s" },
+	{ x: "47%", y: "20%", size: "4px", dx: "5px", dy: "-9px", delay: "0.50s" },
+	// Bottom-left rail spread to center
+	{ x: "15%", y: "82%", size: "5px", dx: "-6px", dy: "12px", delay: "0.19s" },
+	{ x: "21%", y: "84%", size: "7px", dx: "-3px", dy: "13px", delay: "0.25s" },
+	{ x: "27%", y: "80%", size: "4px", dx: "-1px", dy: "10px", delay: "0.30s" },
+	{ x: "33%", y: "84%", size: "6px", dx: "2px", dy: "12px", delay: "0.36s" },
+	{ x: "39%", y: "81%", size: "4px", dx: "4px", dy: "11px", delay: "0.42s" },
+	{ x: "45%", y: "83%", size: "6px", dx: "5px", dy: "11px", delay: "0.48s" },
+];
+
+const silverSparkles: SparkleSpec[] = [
+	// Top-right rail from center to gears
+	{ x: "53%", y: "18%", size: "5px", dx: "-3px", dy: "-10px", delay: "0.48s" },
+	{ x: "58%", y: "16%", size: "6px", dx: "2px", dy: "-12px", delay: "0.54s" },
+	{ x: "64%", y: "19%", size: "4px", dx: "3px", dy: "-10px", delay: "0.60s" },
+	{ x: "70%", y: "16%", size: "7px", dx: "5px", dy: "-13px", delay: "0.66s" },
+	{ x: "76%", y: "18%", size: "4px", dx: "6px", dy: "-11px", delay: "0.72s" },
+	{ x: "82%", y: "15%", size: "6px", dx: "8px", dy: "-12px", delay: "0.78s" },
+	// Bottom-right rail from center to gears
+	{ x: "55%", y: "82%", size: "4px", dx: "-2px", dy: "11px", delay: "0.52s" },
+	{ x: "61%", y: "84%", size: "6px", dx: "2px", dy: "12px", delay: "0.58s" },
+	{ x: "67%", y: "80%", size: "5px", dx: "4px", dy: "10px", delay: "0.64s" },
+	{ x: "73%", y: "84%", size: "7px", dx: "6px", dy: "13px", delay: "0.70s" },
+	{ x: "79%", y: "81%", size: "4px", dx: "7px", dy: "11px", delay: "0.76s" },
+	{ x: "84%", y: "84%", size: "6px", dx: "9px", dy: "12px", delay: "0.82s" },
+	// Right gears & scroll edge
+	{ x: "88%", y: "23%", size: "5px", dx: "10px", dy: "-11px", delay: "0.84s" },
+	{ x: "89%", y: "77%", size: "5px", dx: "10px", dy: "10px", delay: "0.86s" },
+	{ x: "91%", y: "35%", size: "6px", dx: "12px", dy: "-8px", delay: "0.88s" },
+	{ x: "91%", y: "66%", size: "6px", dx: "12px", dy: "8px", delay: "0.90s" },
+	{ x: "93%", y: "47%", size: "7px", dx: "14px", dy: "-2px", delay: "0.92s" },
+	{ x: "93%", y: "56%", size: "5px", dx: "13px", dy: "4px", delay: "0.94s" },
+	{ x: "86%", y: "30%", size: "4px", dx: "9px", dy: "-7px", delay: "0.80s" },
+	{ x: "86%", y: "70%", size: "4px", dx: "9px", dy: "7px", delay: "0.82s" },
+];
+
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+	id={id}
+	type={href ? undefined : type}
+	href={href}
+	target={target}
+	rel={rel}
+	class:list={["magic-btn", className]}
+>
+	<img
+		class="magic-btn__img"
+		src={optimizedImage.src}
+		width={optimizedImage.attributes.width}
+		height={optimizedImage.attributes.height}
+		alt={alt}
+		aria-hidden={alt === "" ? "true" : undefined}
+		loading="eager"
+		decoding="sync"
+	/>
+
+	<span
+		class="magic-btn__shimmer-mask"
+		aria-hidden="true"
+		style={`mask-image: url('${optimizedImage.src}'); -webkit-mask-image: url('${optimizedImage.src}');`}
+	>
+		<span class="magic-btn__sweep-zone magic-btn__sweep-zone--gold">
+			<span class="magic-btn__beam magic-btn__beam--gold"></span>
+		</span>
+		<span class="magic-btn__sweep-zone magic-btn__sweep-zone--silver">
+			<span class="magic-btn__beam magic-btn__beam--silver"></span>
+		</span>
+	</span>
+
+	{sparkles && (
+		<span class="magic-btn__sparkles" aria-hidden="true">
+			{goldSparkles.map((s) => (
+				<span
+					class="magic-btn__sparkle magic-btn__sparkle--gold"
+					style={`left: ${s.x}; top: ${s.y}; width: ${s.size}; height: ${s.size}; --dx: ${s.dx}; --dy: ${s.dy}; --delay: ${s.delay};`}
+				/>
+			))}
+			{silverSparkles.map((s) => (
+				<span
+					class="magic-btn__sparkle magic-btn__sparkle--silver"
+					style={`left: ${s.x}; top: ${s.y}; width: ${s.size}; height: ${s.size}; --dx: ${s.dx}; --dy: ${s.dy}; --delay: ${s.delay};`}
+				/>
+			))}
+		</span>
+	)}
+
+	<span class="magic-btn__label">
+		<slot />
+	</span>
+</Tag>

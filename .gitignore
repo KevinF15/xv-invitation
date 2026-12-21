@@ -22,3 +22,15 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# custom agents folders
+.agents/
+.agent/
+.codex/
+.cursor/
+.gemini/
+.claude/
+.devin/
+
+# agents plugins & skills
+.impeccable/

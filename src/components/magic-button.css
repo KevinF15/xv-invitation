@@ -1,0 +1,210 @@
+.magic-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  overflow: visible;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.magic-btn__img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+/* Outer shimmer masked strictly to the PNG silhouette */
+.magic-btn__shimmer-mask {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.magic-btn__sweep-zone {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Left half renders the reflection in metallic gold, fading out across center */
+.magic-btn__sweep-zone--gold {
+  mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 58%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 58%);
+}
+
+/* Right half fades in across center and renders the reflection in metallic silver */
+.magic-btn__sweep-zone--silver {
+  mask-image: linear-gradient(90deg, transparent 42%, #000 58%, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 42%, #000 58%, #000 100%);
+}
+
+.magic-btn__beam {
+  position: absolute;
+  top: -25%;
+  left: -45%;
+  width: 34%;
+  height: 150%;
+  opacity: 0;
+  transform: skewX(-28deg);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.magic-btn__beam--gold {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 199, 103, 0) 0%,
+    rgba(245, 199, 103, 0.34) 26%,
+    rgba(255, 247, 214, 0.78) 50%,
+    rgba(245, 199, 103, 0.34) 74%,
+    rgba(245, 199, 103, 0) 100%
+  );
+}
+
+.magic-btn__beam--silver {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0) 0%,
+    rgba(226, 232, 240, 0.36) 26%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(226, 232, 240, 0.36) 74%,
+    rgba(226, 232, 240, 0) 100%
+  );
+}
+
+/* Side sparkle particles: gold on the left, silver on the right */
+.magic-btn__sparkles {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.magic-btn__sparkle {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0;
+  transform: translate(0, 0) scale(0.35);
+}
+
+.magic-btn__sparkle--gold {
+  background: radial-gradient(
+    circle,
+    #fff9e0 0%,
+    var(--color-rapunzel-gold) 45%,
+    rgba(245, 199, 103, 0) 75%
+  );
+  box-shadow: 0 0 8px rgba(245, 199, 103, 0.85);
+}
+
+.magic-btn__sparkle--silver {
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    var(--color-alice-silver) 45%,
+    rgba(226, 232, 240, 0) 75%
+  );
+  box-shadow: 0 0 8px rgba(226, 232, 240, 0.9);
+}
+
+.magic-btn:hover,
+.magic-btn:active,
+.magic-btn:focus-visible {
+  transform: scale(1.04);
+  filter:
+    brightness(1.16)
+    drop-shadow(-4px 0 10px rgba(245, 199, 103, 0.55))
+    drop-shadow(4px 0 10px rgba(226, 232, 240, 0.55));
+}
+
+.magic-btn:is(:hover, :active, :focus-visible) .magic-btn__beam {
+  animation: magicBeamSweep 1.35s ease-in-out 1 forwards;
+}
+
+.magic-btn:is(:hover, :active, :focus-visible) .magic-btn__sparkle {
+  animation: magicSparkleDrift 1.45s ease-out 1 forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+.magic-btn:focus-visible {
+  outline: 2px solid var(--color-alice-silver);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.magic-btn__label {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  padding: 0 17%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.84rem, 3.4vw, 0.98rem);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--color-illuminated-ivory);
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(245, 199, 103, 0.25);
+  pointer-events: none;
+}
+
+@keyframes magicBeamSweep {
+  0% {
+    left: -45%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    left: 118%;
+    opacity: 1;
+  }
+  100% {
+    left: 118%;
+    opacity: 0;
+  }
+}
+
+@keyframes magicSparkleDrift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.35);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45)) scale(1.1);
+  }
+  65% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-btn__beam,
+  .magic-btn__sparkle {
+    animation: none;
+  }
+}

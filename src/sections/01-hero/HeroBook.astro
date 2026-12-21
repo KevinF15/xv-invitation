@@ -1,0 +1,61 @@
+---
+import { Image } from "astro:assets";
+import libroCerrado from "../../assets/04_libro_cerrado.webp";
+import escudoCentral from "../../assets/03_escudo_central.webp";
+import { eventConfig } from "../../config/event";
+import MagicButton from "../../components/MagicButton.astro";
+import heroButtonImg from "../../assets/button/button_01_hero.png";
+import "./hero.css";
+---
+
+<section id="seccion-hero" class="hero-section">
+	<div id="hero-sparkle-burst" class="hero-sparkle-burst" aria-hidden="true"></div>
+
+	<div id="hero-content" class="hero-content">
+		<div id="hero-book-trigger" class="hero-book-perspective" role="button" tabindex="0" aria-label="Abrir el libro de la invitación">
+			<div id="hero-book-card" class="hero-book-card hero-book-fallback">
+				<Image
+					id="hero-book-img"
+					src={libroCerrado}
+					width={900}
+					format="webp"
+					quality={90}
+					loading="eager"
+					decoding="sync"
+					alt="Libro cerrado de los XV Años de Arianna y Arianny"
+					class="hero-book-img"
+				/>
+
+				<p class="hero-book-title text-royal-gradient">Nuestros XV Años</p>
+
+				<div class="hero-crest-wrap">
+					<Image
+						src={escudoCentral}
+						width={360}
+						format="webp"
+						quality={90}
+						loading="eager"
+						decoding="sync"
+						alt="Escudo fusionado de Rapunzel y Alicia"
+						class="hero-crest-img"
+					/>
+				</div>
+
+				<p class="hero-book-names text-royal-gradient">{eventConfig.twins.shortPair}</p>
+			</div>
+		</div>
+
+		<MagicButton
+			id="hero-open-btn"
+			image={heroButtonImg}
+			alt=""
+			class="hero-magic-cta"
+		>
+			Haz click para empezar
+		</MagicButton>
+	</div>
+</section>
+
+<script>
+	import "./hero.ts";
+</script>

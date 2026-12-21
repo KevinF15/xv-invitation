@@ -1,0 +1,45 @@
+---
+import "./section-header.css";
+
+interface Props {
+	id: string;
+	title: string;
+	subtitle?: string;
+	focusable?: boolean;
+	class?: string;
+}
+
+const {
+	id,
+	title,
+	subtitle,
+	focusable = false,
+	class: className = "",
+} = Astro.props;
+---
+
+<header class:list={["section-header", "reveal-card", className]}>
+	<h2
+		id={id}
+		tabindex={focusable ? "-1" : undefined}
+		class="section-header__title text-royal-gradient"
+	>
+		{title}
+	</h2>
+
+	<div class="section-header__divider" aria-hidden="true">
+		<span class="section-header__line section-header__line--gold"></span>
+		<svg
+			viewBox="0 0 24 24"
+			width="14"
+			height="14"
+			fill="currentColor"
+			class="section-header__star"
+		>
+			<path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+		</svg>
+		<span class="section-header__line section-header__line--sky"></span>
+	</div>
+
+	{subtitle && <p class="section-header__subtitle text-shadow-soft">{subtitle}</p>}
+</header>

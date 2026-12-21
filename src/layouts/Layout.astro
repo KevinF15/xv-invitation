@@ -1,27 +1,137 @@
 ---
+import { getImage } from "astro:assets";
 import "../styles/global.css";
+import fondoContinuo from "../assets/01_fondo_continuo.webp";
+import animatedBgVideo from "../assets/00_animated_bg.mp4";
+import { eventConfig } from "../config/event";
 
 interface Props {
 	title?: string;
+	description?: string;
 }
 
-const { title = "Astro" } = Astro.props;
+const {
+	title = `Nuestros XV Años — ${eventConfig.twins.shortPair}`,
+	description = `Invitación digital interactiva a los XV Años de ${eventConfig.twins.firstFull} y ${eventConfig.twins.secondFull}. ${eventConfig.dates.displayDate}.`,
+} = Astro.props;
+
+const optimizedBackdrop = await getImage({
+	src: fondoContinuo,
+	width: 720,
+	format: "webp",
+	quality: 65,
+});
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+		/>
 		<meta name="generator" content={Astro.generator} />
+		<meta name="theme-color" content="#2D1446" />
 		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Great+Vibes&display=swap"
+			rel="stylesheet"
+		/>
+
+		<noscript>
+			<style>
+				body.book-locked {
+					overflow: auto !important;
+					height: auto !important;
+					touch-action: auto !important;
+				}
+				body.book-locked #main-story-content {
+					display: block !important;
+					opacity: 1 !important;
+					visibility: visible !important;
+					pointer-events: auto !important;
+				}
+				#seccion-hero,
+				#splash-screen {
+					display: none !important;
+				}
+				.story-section.is-awaiting-reveal .story-header,
+				.story-section.is-awaiting-reveal .story-left-title,
+				.story-section.is-awaiting-reveal .story-page-left .story-divider,
+				.story-section.is-awaiting-reveal .story-left-body,
+				.story-section.is-awaiting-reveal .story-controls,
+				.story-section.is-awaiting-reveal .story-scroll-hint {
+					opacity: 1 !important;
+					filter: none !important;
+					transform: none !important;
+				}
+			</style>
+		</noscript>
 	</head>
-	<body>
-		<slot />
+	<body class="book-locked is-loading">
+		<!-- Fondo difuminado exterior en escritorio -->
+		<div id="desktop-backdrop" aria-hidden="true">
+			<img
+				id="desktop-backdrop-img"
+				src={optimizedBackdrop.src}
+				alt=""
+				loading="eager"
+				decoding="async"
+			/>
+		</div>
+
+		<!-- Contenedor principal tipo smartphone -->
+		<main id="invitation-shell">
+			<h1 class="sr-only">{title}</h1>
+
+			<div id="shell-video-bg" class="shell-video-bg" aria-hidden="true">
+				<video
+					id="shell-bg-video"
+					class="shell-video-bg__media"
+					src={animatedBgVideo}
+					poster={optimizedBackdrop.src}
+					autoplay
+					loop
+					muted
+					playsinline
+					preload="metadata"
+				></video>
+				<div class="shell-video-bg__scrim"></div>
+			</div>
+			<slot />
+		</main>
+
 		<script>
-			import "../scripts/preline.ts";
+			function initBackgroundVideoPreference() {
+				const bgVideo = document.getElementById("shell-bg-video") as HTMLVideoElement | null;
+				if (!bgVideo) return;
+
+				const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+				const saveData = Boolean(
+					(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+				);
+
+				if (reducedMotion || saveData) {
+					bgVideo.pause();
+					bgVideo.removeAttribute("autoplay");
+				}
+			}
+
+			if (document.readyState === "loading") {
+				document.addEventListener("DOMContentLoaded", initBackgroundVideoPreference);
+			} else {
+				initBackgroundVideoPreference();
+			}
 		</script>
 	</body>
 </html>
