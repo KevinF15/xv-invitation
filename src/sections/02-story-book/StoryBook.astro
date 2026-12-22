@@ -1,8 +1,9 @@
 ---
 import { Image, getImage } from "astro:assets";
-import libroCerrado from "../../assets/04_libro_cerrado.webp";
-import escudoCentral from "../../assets/03_escudo_central.webp";
-import libroAbierto from "../../assets/05_libro_abierto.webp";
+import { Diamond, Sparkle } from "@lucide/astro";
+import libroCerrado from "../../assets/01_closed_book.webp";
+import escudoCentral from "../../assets/royal_crest.webp";
+import libroAbierto from "../../assets/02_open_book.webp";
 import bookInnerCover from "../../assets/book_inner_cover.jpeg";
 import bookBlankPage from "../../assets/book_blank_page.jpeg";
 import bookSpine from "../../assets/book_spine.jpeg";
@@ -28,6 +29,10 @@ const TWIN_FIRST_DISPLAY = "Arianna Valentina";
 const TWIN_SECOND_DISPLAY = "Arianny Sofia";
 const INVITE_CLOSING =
 	"Queremos que sean parte de esta historia en una noche verdaderamente inolvidable.";
+const PARENT_PARTS = eventConfig.parents
+	.split(/\s+(?:&|e)\s+/i)
+	.map((p) => p.trim())
+	.filter(Boolean);
 
 const [
 	texClosedCover,
@@ -80,7 +85,7 @@ const [
 			data-illus-alice={texIllusAlice.src}
 			data-illus-kingdom-rapunzel={texIllusKingdomRapunzel.src}
 			data-illus-kingdom-alice={texIllusKingdomAlice.src}
-			data-cover-title="Nuestros XV Años"
+			data-cover-title="XV AÑOS"
 			data-cover-names={eventConfig.twins.shortPair}
 			data-story-title={STORY_TITLE}
 			data-story-body={STORY_BODY}
@@ -121,15 +126,13 @@ const [
 					<h3 class="story-left-title">{STORY_TITLE}</h3>
 					<div class="story-divider" aria-hidden="true">
 						<span></span>
-						<svg
-							viewBox="0 0 16 16"
-							width="10"
-							height="10"
+						<Diamond
+							size={10}
 							fill="currentColor"
+							stroke-width={1.5}
 							class="story-divider-icon"
-						>
-							<path d="M8 1L15 8L8 15L1 8Z" />
-						</svg>
+							aria-hidden="true"
+						/>
 						<span></span>
 					</div>
 					<p class="story-left-body">{STORY_BODY}</p>
@@ -145,27 +148,33 @@ const [
 					</h3>
 					<div class="story-parents-frame">
 						<p class="story-right-eyebrow">{PARENTS_EYEBROW}</p>
-						<p class="story-parents-names">{eventConfig.parents}</p>
+						{PARENT_PARTS.length === 2 ? (
+							<p class="story-parents-names">
+								<span>{PARENT_PARTS[0]}</span>
+								<span class="story-parents-conj">E</span>
+								<span>{PARENT_PARTS[1]}</span>
+							</p>
+						) : (
+							<p class="story-parents-names">{eventConfig.parents}</p>
+						)}
 						<div
 							class="story-divider story-divider-silver"
 							aria-hidden="true"
 						>
 							<span></span>
-							<svg
-								viewBox="0 0 24 24"
-								width="12"
-								height="12"
+							<Sparkle
+								size={12}
 								fill="currentColor"
+								stroke-width={1.5}
 								class="story-divider-icon"
-							>
-								<path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-							</svg>
+								aria-hidden="true"
+							/>
 							<span></span>
 						</div>
 						<p class="story-right-eyebrow">{INVITE_EYEBROW}</p>
 						<p class="story-twins-full">
 							{TWIN_FIRST_DISPLAY}
-							<span class="story-twins-amp">&amp;</span>
+							<span class="story-twins-amp">y</span>
 							{TWIN_SECOND_DISPLAY}
 						</p>
 						<p class="story-right-closing">{INVITE_CLOSING}</p>

@@ -11,6 +11,7 @@ interface BootState {
 declare global {
   interface Window {
     __xvBootState?: BootState;
+    __xvBg3DReady?: boolean;
   }
 }
 
@@ -33,14 +34,14 @@ function waitForFonts(timeoutMs = 2000): Promise<void> {
   ]);
 }
 
-function waitForBgVideo(
+function waitForBg3D(
   prefersReducedMotion: boolean,
   saveData: boolean,
   timeoutMs = 2000
 ): Promise<void> {
-  if (prefersReducedMotion || saveData) return Promise.resolve();
-  const bgVideo = document.getElementById("shell-bg-video") as HTMLVideoElement | null;
-  if (!bgVideo || bgVideo.readyState >= 2) return Promise.resolve();
+  if (prefersReducedMotion || saveData || window.__xvBg3DReady) {
+    return Promise.resolve();
+  }
 
   return new Promise((resolve) => {
     let settled = false;
@@ -48,15 +49,11 @@ function waitForBgVideo(
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
-      bgVideo.removeEventListener("loadeddata", finish);
-      bgVideo.removeEventListener("canplay", finish);
-      bgVideo.removeEventListener("error", finish);
+      window.removeEventListener("xv:bg-3d-ready", finish);
       resolve();
     };
     const timer = window.setTimeout(finish, timeoutMs);
-    bgVideo.addEventListener("loadeddata", finish, { once: true });
-    bgVideo.addEventListener("canplay", finish, { once: true });
-    bgVideo.addEventListener("error", finish, { once: true });
+    window.addEventListener("xv:bg-3d-ready", finish, { once: true });
   });
 }
 
@@ -122,7 +119,7 @@ function initSplashScreen() {
   const readyPromise = Promise.all([
     bookDonePromise,
     waitForFonts(2000),
-    waitForBgVideo(prefersReducedMotion, saveData, 2000),
+    waitForBg3D(prefersReducedMotion, saveData, 2000),
     wait(minDisplayMs),
   ]);
 

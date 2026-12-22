@@ -52,7 +52,7 @@ export interface BookTextureBundle {
   dispose: () => void;
 }
 
-// Fracciones medidas sobre 04_libro_cerrado.webp (tapa frontal limpia sin lomo/cantos)
+// Fracciones medidas sobre 01_closed_book.webp (tapa frontal limpia sin lomo/cantos)
 const CLOSED_COVER_CROP = { x: 0.1906, y: 0.1597, w: 0.617, h: 0.6871 };
 
 const PAGE_CANVAS_W = 1200;
@@ -117,6 +117,200 @@ function wrapLines(
   return lines;
 }
 
+function createAntiqueGoldFoilGradient(
+  ctx: CanvasRenderingContext2D,
+  centerY: number,
+  height: number
+): CanvasGradient {
+  const half = height / 2;
+  const grad = ctx.createLinearGradient(0, centerY - half, 0, centerY + half);
+  grad.addColorStop(0.0, "#f4dc9c");
+  grad.addColorStop(0.32, "#dfb35c");
+  grad.addColorStop(0.68, "#b88435");
+  grad.addColorStop(1.0, "#e6c172");
+  return grad;
+}
+
+function measureTrackedWidth(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  tracking: number
+): number {
+  const chars = Array.from(text);
+  let total = 0;
+  for (let i = 0; i < chars.length; i++) {
+    total += ctx.measureText(chars[i]).width;
+    if (i < chars.length - 1) total += tracking;
+  }
+  return total;
+}
+
+function drawTrackedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  tracking: number,
+  mode: "fill" | "stroke"
+): number {
+  const chars = Array.from(text);
+  const totalWidth = measureTrackedWidth(ctx, text, tracking);
+  let cursorX = centerX - totalWidth / 2;
+  ctx.textAlign = "left";
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (mode === "stroke") {
+      ctx.strokeText(ch, cursorX, y);
+    } else {
+      ctx.fillText(ch, cursorX, y);
+    }
+    cursorX += ctx.measureText(ch).width + tracking;
+  }
+  return totalWidth;
+}
+
+function drawEmbossedGoldLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  font: string,
+  maxWidth: number,
+  fontHeight: number,
+  tracking = 0
+): number {
+  ctx.save();
+  ctx.font = font;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+
+  const drawPass = (mode: "fill" | "stroke", offsetX = 0, offsetY = 0): number => {
+    if (tracking > 0) {
+      return drawTrackedText(ctx, text, centerX + offsetX, y + offsetY, tracking, mode);
+    }
+    if (mode === "stroke") {
+      ctx.strokeText(text, centerX + offsetX, y + offsetY, maxWidth);
+    } else {
+      ctx.fillText(text, centerX + offsetX, y + offsetY, maxWidth);
+    }
+    return Math.min(ctx.measureText(text).width, maxWidth);
+  };
+
+  // Pasada 1: hueco repujado en el cuero (borde superior oscuro)
+  ctx.fillStyle = "rgba(18, 7, 30, 0.84)";
+  ctx.shadowColor = "rgba(12, 4, 22, 0.72)";
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  drawPass("fill", 0, -2.2);
+
+  // Pasada 2: sombra de contacto suave bajo la hoja dorada
+  ctx.fillStyle = "rgba(14, 5, 24, 0.72)";
+  ctx.shadowColor = "rgba(10, 3, 18, 0.78)";
+  ctx.shadowBlur = 6;
+  drawPass("fill", 0, 3.2);
+
+  // Pasada 3: pan de oro antiguo bruñido + fino contorno bronce
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(68, 40, 14, 0.55)";
+  ctx.lineWidth = 0.9;
+  drawPass("stroke");
+
+  ctx.fillStyle = createAntiqueGoldFoilGradient(ctx, y, fontHeight);
+  const renderedWidth = drawPass("fill");
+  ctx.restore();
+  return renderedWidth;
+}
+
+function drawCoverRuleAndPin(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  y: number,
+  textWidth: number
+): void {
+  const gap = 22;
+  const lineLen = 64;
+  const drawSide = (dir: -1 | 1) => {
+    const startX = centerX + dir * (textWidth / 2 + gap);
+    const endX = startX + dir * lineLen;
+    const pinX = startX + dir * 2;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(14, 5, 24, 0.78)";
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+
+    const lineGrad = ctx.createLinearGradient(startX, y, endX, y);
+    lineGrad.addColorStop(0.0, "#e6c172");
+    lineGrad.addColorStop(0.45, "#cfa04d");
+    lineGrad.addColorStop(1.0, "rgba(184, 132, 53, 0)");
+
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(startX, y);
+    ctx.lineTo(endX, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4dc9c";
+    ctx.beginPath();
+    ctx.moveTo(pinX, y - 4);
+    ctx.lineTo(pinX + 4, y);
+    ctx.lineTo(pinX, y + 4);
+    ctx.lineTo(pinX - 4, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawSide(-1);
+  drawSide(1);
+}
+
+function drawEmbossedPairNames(
+  ctx: CanvasRenderingContext2D,
+  coverNames: string,
+  centerX: number,
+  y: number,
+  font: string,
+  maxWidth: number,
+  fontHeight: number,
+  ampGap = 26
+): void {
+  const match = coverNames.match(/^(.+?)\s+(&|y|e)\s+(.+)$/i);
+  if (!match) {
+    drawEmbossedGoldLine(ctx, coverNames, centerX, y, font, maxWidth, fontHeight, 0);
+    return;
+  }
+
+  const left = match[1].trim();
+  const conjunction = match[2].trim();
+  const right = match[3].trim();
+
+  ctx.save();
+  ctx.font = font;
+  const wL = ctx.measureText(left).width;
+  const wConj = ctx.measureText(conjunction).width;
+  const wR = ctx.measureText(right).width;
+  const totalW = wL + ampGap + wConj + ampGap + wR;
+  const scale = Math.min(1, maxWidth / Math.max(totalW, 1));
+
+  ctx.translate(centerX, y);
+  ctx.scale(scale, scale);
+
+  const startX = -totalW / 2;
+  const leftCenter = startX + wL / 2;
+  const conjCenter = startX + wL + ampGap + wConj / 2;
+  const rightCenter = startX + wL + ampGap + wConj + ampGap + wR / 2;
+
+  drawEmbossedGoldLine(ctx, left, leftCenter, 0, font, wL + 16, fontHeight, 0);
+  drawEmbossedGoldLine(ctx, conjunction, conjCenter, 0, font, wConj + 16, fontHeight, 0);
+  drawEmbossedGoldLine(ctx, right, rightCenter, 0, font, wR + 16, fontHeight, 0);
+  ctx.restore();
+}
+
 function createFrontCoverTexture(
   closedCoverImg: HTMLImageElement,
   crestImg: HTMLImageElement,
@@ -141,18 +335,19 @@ function createFrontCoverTexture(
   const sh = closedCoverImg.naturalHeight * CLOSED_COVER_CROP.h;
   ctx.drawImage(closedCoverImg, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
 
-  // Título superior refinado (peso 400, más grande y estilizado)
-  const titleY = 290;
-  ctx.save();
-  ctx.font = '400 58px "Cinzel Decorative", Georgia, serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetY = 3;
-  ctx.fillStyle = createMetallicGradient(ctx, 512, titleY, 680, 82);
-  ctx.fillText(coverTitle, 512, titleY, 680);
-  ctx.restore();
+  // Título superior repujado en pan de oro antiguo con líneas y rombos laterales
+  const titleY = 314;
+  const titleWidth = drawEmbossedGoldLine(
+    ctx,
+    coverTitle.toUpperCase(),
+    512,
+    titleY,
+    '600 64px "Cormorant Garamond", Georgia, serif',
+    500,
+    66,
+    14
+  );
+  drawCoverRuleAndPin(ctx, 512, titleY, titleWidth);
 
   // Escudo central dentro del medallón
   const crestBox = 398;
@@ -173,18 +368,17 @@ function createFrontCoverTexture(
   ctx.drawImage(crestImg, 512 - drawW / 2 + 8, 760 - drawH / 2, drawW, drawH);
   ctx.restore();
 
-  // Nombres inferiores más grandes y refinados
-  const namesY = 1152;
-  ctx.save();
-  ctx.font = '400 116px "Great Vibes", cursive';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0, 0, 0, 0.86)";
-  ctx.shadowBlur = 9;
-  ctx.shadowOffsetY = 4;
-  ctx.fillStyle = createMetallicGradient(ctx, 512, namesY, 760, 128);
-  ctx.fillText(coverNames, 512, namesY, 760);
-  ctx.restore();
+  // Nombres inferiores en pan de oro antiguo con aire simétrico alrededor de "&"
+  drawEmbossedPairNames(
+    ctx,
+    coverNames,
+    512,
+    1158,
+    '400 92px "Great Vibes", cursive',
+    570,
+    98,
+    26
+  );
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -621,132 +815,138 @@ function createRightPageFullTexture(
   ctx.drawImage(pageRightImg, 0, 0, canvas.width, canvas.height);
   drawGutterShadow(ctx, canvas.width, canvas.height, "left");
 
-  // Marco ornamental ampliado alejado del pliegue izquierdo y del borde de reloj/cartas derecho
-  const frameX = 136;
-  const frameY = 165;
-  const frameW = 836;
-  const frameH = 1270;
-  const centerX = frameX + frameW / 2;
-  const innerW = 764;
+  // Área amplia sin marco dibujado, respetando el pliegue izquierdo y la filigrana plateada derecha
+  const leftEdge = 152;
+  const rightEdge = 960;
+  const innerW = rightEdge - leftEdge;
+  const centerX = (leftEdge + rightEdge) / 2;
+  const topSafe = 135;
+  const usableH = 1330;
 
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
 
-  // Marco doble fino (sin caja blanca opaca)
-  ctx.strokeStyle = "rgba(145, 108, 46, 0.5)";
-  ctx.lineWidth = 2.6;
-  ctx.strokeRect(frameX, frameY, frameW, frameH);
-  ctx.strokeStyle = "rgba(71, 85, 105, 0.4)";
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(frameX + 14, frameY + 14, frameW - 28, frameH - 28);
-
-  const corner = 26;
-  ctx.strokeStyle = "rgba(145, 108, 46, 0.72)";
-  ctx.lineWidth = 2.8;
-  const corners: [number, number, number, number][] = [
-    [frameX, frameY, 1, 1],
-    [frameX + frameW, frameY, -1, 1],
-    [frameX, frameY + frameH, 1, -1],
-    [frameX + frameW, frameY + frameH, -1, -1],
-  ];
-  for (const [cx, cy, dx, dy] of corners) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + dy * corner);
-    ctx.lineTo(cx, cy);
-    ctx.lineTo(cx + dx * corner, cy);
-    ctx.stroke();
-  }
-
-  // Tipografía más grande y con mayor peso/nitidez
-  const bodyFont = 'italic 700 44px "Cormorant Garamond", Georgia, serif';
-  const bodyLineH = 54;
-  const parentsFont = '700 48px "Cinzel Decorative", Georgia, serif';
-  const parentsLineH = 62;
+  // Tipografía más grande y legible en la paleta de Alicia / pergamino
+  const bodyFont = 'italic 700 50px "Cormorant Garamond", Georgia, serif';
+  const bodyLineH = 60;
+  const parentsFont = '700 52px "Cinzel Decorative", Georgia, serif';
+  const parentsConjFont = '700 36px "Cinzel Decorative", Georgia, serif';
+  const parentsLineH = 64;
 
   ctx.font = bodyFont;
   const parentsEyebrowLines = parentsEyebrow ? wrapLines(ctx, parentsEyebrow, innerW) : [];
   const inviteEyebrowLines = inviteEyebrow ? wrapLines(ctx, inviteEyebrow, innerW) : [];
   const closingLines = inviteClosing ? wrapLines(ctx, inviteClosing, innerW) : [];
 
+  const parentParts = parentsNames
+    ? parentsNames
+        .split(/\s+(?:&|e)\s+/i)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
+  const hasStackedParents = parentParts.length === 2;
   ctx.font = parentsFont;
-  const parentsNameLines = parentsNames ? wrapLines(ctx, parentsNames, innerW) : [];
+  const parentsNameLines =
+    !hasStackedParents && parentsNames ? wrapLines(ctx, parentsNames, innerW) : [];
+  const parentsBlockHeight = hasStackedParents
+    ? 160
+    : parentsNameLines.length * parentsLineH;
 
-  const gapAfterParentsEyebrow = 34;
-  const gapBeforeDivider = 30;
-  const gapAfterDivider = 46;
-  const gapBeforeTwins = 58;
-  const twinFirstStep = 84;
-  const twinAmpStep = 82;
-  const gapAfterTwins = closingLines.length > 0 ? 58 : 0;
+  const gapAfterParentsEyebrow = 36;
+  const gapBeforeDivider = 36;
+  const gapAfterDivider = 52;
+  const gapBeforeTwins = 62;
+  const twinFirstStep = 86;
+  const twinConjunctionStep = 78;
+  const gapAfterTwins = closingLines.length > 0 ? 92 : 0;
+  const gapAfterClosingDivider = closingLines.length > 0 ? 52 : 0;
 
   const totalHeight =
     parentsEyebrowLines.length * bodyLineH +
     gapAfterParentsEyebrow +
-    parentsNameLines.length * parentsLineH +
+    parentsBlockHeight +
     gapBeforeDivider +
     gapAfterDivider +
     inviteEyebrowLines.length * bodyLineH +
     gapBeforeTwins +
     twinFirstStep +
-    twinAmpStep +
+    twinConjunctionStep +
     gapAfterTwins +
+    gapAfterClosingDivider +
     closingLines.length * bodyLineH;
 
-  let y = frameY + Math.max(64, (frameH - totalHeight) / 2);
+  let y = topSafe + Math.max(24, (usableH - totalHeight) / 2);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   // Eyebrow padres
   ctx.font = bodyFont;
-  ctx.fillStyle = "rgba(18, 44, 74, 0.96)";
+  ctx.fillStyle = "rgba(26, 40, 62, 0.95)";
   for (const line of parentsEyebrowLines) {
     ctx.fillText(line, centerX, y, innerW);
     y += bodyLineH;
   }
 
-  // Nombres de los padres
+  // Nombres de los padres apilados: JHON TORRES / E / IRIS ARICUCO
   y += gapAfterParentsEyebrow;
-  ctx.font = parentsFont;
-  ctx.fillStyle = "rgba(42, 18, 66, 0.96)";
-  for (const line of parentsNameLines) {
-    ctx.fillText(line, centerX, y, innerW);
-    y += parentsLineH;
+  if (hasStackedParents) {
+    ctx.font = parentsFont;
+    ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
+    ctx.fillText(parentParts[0].toUpperCase(), centerX, y, innerW);
+
+    y += 54;
+    ctx.font = parentsConjFont;
+    ctx.fillStyle = "rgba(86, 102, 126, 0.9)";
+    ctx.fillText("E", centerX, y, innerW);
+
+    y += 54;
+    ctx.font = parentsFont;
+    ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
+    ctx.fillText(parentParts[1].toUpperCase(), centerX, y, innerW);
+    y += 52;
+  } else {
+    ctx.font = parentsFont;
+    ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
+    for (const line of parentsNameLines) {
+      ctx.fillText(line, centerX, y, innerW);
+      y += parentsLineH;
+    }
   }
 
-  // Divisor plateado con estrella
+  // Divisor peltre-plateado con estrella
   y += gapBeforeDivider;
-  drawOrnamentalDivider(ctx, centerX, y, 225, "rgba(64, 79, 102, 0.85)", "star");
+  drawOrnamentalDivider(ctx, centerX, y, 240, "rgba(86, 102, 126, 0.78)", "star");
 
   // Eyebrow invitación
   y += gapAfterDivider;
   ctx.font = bodyFont;
-  ctx.fillStyle = "rgba(18, 44, 74, 0.96)";
+  ctx.fillStyle = "rgba(26, 40, 62, 0.95)";
   for (const line of inviteEyebrowLines) {
     ctx.fillText(line, centerX, y, innerW);
     y += bodyLineH;
   }
 
-  // Nombres completos con refuerzo sutil de trazo para máxima legibilidad en móvil
+  // Nombres completos: Arianna (ciruela suave) / y (bronce dorado) / Arianny (azul medianoche)
   y += gapBeforeTwins;
-  ctx.font = '400 94px "Great Vibes", cursive';
-  ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
-  ctx.strokeStyle = "rgba(17, 42, 70, 0.55)";
+  ctx.font = '400 100px "Great Vibes", cursive';
+  ctx.fillStyle = "rgba(56, 26, 82, 0.98)";
+  ctx.strokeStyle = "rgba(56, 26, 82, 0.45)";
   ctx.lineWidth = 0.9;
   ctx.strokeText(twinFirst, centerX, y, innerW + 24);
   ctx.fillText(twinFirst, centerX, y, innerW + 24);
 
   y += twinFirstStep;
-  ctx.font = '400 78px "Great Vibes", cursive';
-  ctx.fillStyle = "rgba(109, 40, 217, 0.96)";
-  ctx.strokeStyle = "rgba(109, 40, 217, 0.5)";
+  ctx.font = '400 76px "Great Vibes", cursive';
+  ctx.fillStyle = "rgba(138, 102, 42, 0.94)";
+  ctx.strokeStyle = "rgba(138, 102, 42, 0.4)";
   ctx.lineWidth = 0.7;
-  ctx.strokeText("&", centerX, y);
-  ctx.fillText("&", centerX, y);
+  ctx.strokeText("y", centerX, y);
+  ctx.fillText("y", centerX, y);
 
-  y += twinAmpStep;
-  ctx.font = '400 94px "Great Vibes", cursive';
+  y += twinConjunctionStep;
+  ctx.font = '400 100px "Great Vibes", cursive';
   ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
-  ctx.strokeStyle = "rgba(17, 42, 70, 0.55)";
+  ctx.strokeStyle = "rgba(17, 42, 70, 0.45)";
   ctx.lineWidth = 0.9;
   ctx.strokeText(twinSecond, centerX, y, innerW + 24);
   ctx.fillText(twinSecond, centerX, y, innerW + 24);
@@ -754,11 +954,12 @@ function createRightPageFullTexture(
   // Cierre de invitación
   if (closingLines.length > 0) {
     y += gapAfterTwins;
-    drawOrnamentalDivider(ctx, centerX, y - 26, 130, "rgba(145, 108, 46, 0.65)", "diamond");
+    drawOrnamentalDivider(ctx, centerX, y, 145, "rgba(86, 102, 126, 0.62)", "diamond");
+    y += gapAfterClosingDivider;
     ctx.font = bodyFont;
-    ctx.fillStyle = "rgba(38, 20, 16, 0.94)";
+    ctx.fillStyle = "rgba(26, 40, 62, 0.95)";
     for (const line of closingLines) {
-      ctx.fillText(line, centerX, y + 18, innerW);
+      ctx.fillText(line, centerX, y, innerW);
       y += bodyLineH;
     }
   }

@@ -1,8 +1,12 @@
 ---
 import { getImage } from "astro:assets";
 import "../styles/global.css";
-import fondoContinuo from "../assets/01_fondo_continuo.webp";
-import animatedBgVideo from "../assets/00_animated_bg.mp4";
+import fondoContinuo from "../assets/bg_continuous_backdrop.webp";
+import bgSkyNight from "../assets/bg_sky_night.jpeg";
+import bgRealmRapunzel from "../assets/bg_realm_rapunzel.jpeg";
+import bgRealmAlice from "../assets/bg_realm_alice.jpeg";
+import bgPropLantern from "../assets/bg_prop_lantern.png";
+import bgPropAliceCard from "../assets/bg_prop_alice_card.png";
 import { eventConfig } from "../config/event";
 
 interface Props {
@@ -21,6 +25,14 @@ const optimizedBackdrop = await getImage({
 	format: "webp",
 	quality: 65,
 });
+
+const [optSky, optRapunzel, optAlice, optLantern, optCard] = await Promise.all([
+	getImage({ src: bgSkyNight, width: 720, format: "webp", quality: 82 }),
+	getImage({ src: bgRealmRapunzel, width: 720, format: "webp", quality: 82 }),
+	getImage({ src: bgRealmAlice, width: 720, format: "webp", quality: 82 }),
+	getImage({ src: bgPropLantern, width: 320, format: "webp", quality: 86 }),
+	getImage({ src: bgPropAliceCard, width: 320, format: "webp", quality: 86 }),
+]);
 ---
 
 <!doctype html>
@@ -95,43 +107,30 @@ const optimizedBackdrop = await getImage({
 			<h1 class="sr-only">{title}</h1>
 
 			<div id="shell-video-bg" class="shell-video-bg" aria-hidden="true">
-				<video
-					id="shell-bg-video"
-					class="shell-video-bg__media"
-					src={animatedBgVideo}
-					poster={optimizedBackdrop.src}
-					autoplay
-					loop
-					muted
-					playsinline
-					preload="metadata"
-				></video>
+				<img
+					id="shell-bg-fallback"
+					class="shell-video-bg__media shell-bg-fallback"
+					src={optimizedBackdrop.src}
+					alt=""
+					loading="eager"
+					decoding="async"
+				/>
+				<canvas
+					id="shell-bg-3d-canvas"
+					class="shell-bg-3d-canvas"
+					data-sky={optSky.src}
+					data-rapunzel={optRapunzel.src}
+					data-alice={optAlice.src}
+					data-lantern={optLantern.src}
+					data-card={optCard.src}
+				></canvas>
 				<div class="shell-video-bg__scrim"></div>
 			</div>
 			<slot />
 		</main>
 
 		<script>
-			function initBackgroundVideoPreference() {
-				const bgVideo = document.getElementById("shell-bg-video") as HTMLVideoElement | null;
-				if (!bgVideo) return;
-
-				const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-				const saveData = Boolean(
-					(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-				);
-
-				if (reducedMotion || saveData) {
-					bgVideo.pause();
-					bgVideo.removeAttribute("autoplay");
-				}
-			}
-
-			if (document.readyState === "loading") {
-				document.addEventListener("DOMContentLoaded", initBackgroundVideoPreference);
-			} else {
-				initBackgroundVideoPreference();
-			}
+			import "../scripts/bg-3d-scene.ts";
 		</script>
 	</body>
 </html>

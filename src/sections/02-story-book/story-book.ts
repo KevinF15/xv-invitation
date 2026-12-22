@@ -4,6 +4,7 @@ import type { BookTextureUrls } from "./book-3d-textures";
 export interface Book3DController {
   open: () => Promise<void>;
   revealInk: () => Promise<void>;
+  snapToReading: (progress: number) => void;
   isReady: () => boolean;
 }
 
@@ -51,8 +52,8 @@ function supportsWebGL(): boolean {
     const testCanvas = document.createElement("canvas");
     return Boolean(
       testCanvas.getContext("webgl2") ||
-        testCanvas.getContext("webgl") ||
-        testCanvas.getContext("experimental-webgl")
+      testCanvas.getContext("webgl") ||
+      testCanvas.getContext("experimental-webgl")
     );
   } catch {
     return false;
@@ -115,8 +116,8 @@ function readTextureUrls(canvas: HTMLCanvasElement): BookTextureUrls | null {
     illusAlice,
     illusKingdomRapunzel,
     illusKingdomAlice,
-    coverTitle: coverTitle || "Nuestros XV Años",
-    coverNames: coverNames || "Arianna & Arianny",
+    coverTitle: coverTitle || "XV AÑOS",
+    coverNames: coverNames || "Arianna y Arianny",
     storyTitle: storyTitle || "Dos historias, un mismo capítulo",
     storyBody: storyBody || "",
     parentsEyebrow: parentsEyebrow || "",
@@ -131,7 +132,7 @@ function readTextureUrls(canvas: HTMLCanvasElement): BookTextureUrls | null {
 function initStoryBook() {
   const section = document.getElementById("seccion-cuento");
   const viewport = document.getElementById("story-sticky-viewport");
-  const canvas = document.getElementById("book-3d-canvas") as HTMLCanvasElement | null;
+  let activeCanvas = document.getElementById("book-3d-canvas") as HTMLCanvasElement | null;
   const track = document.getElementById("story-book-track");
   const scrollHint = document.getElementById("story-scroll-hint");
   const dotButtons = Array.from(
@@ -143,10 +144,17 @@ function initStoryBook() {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scrollBehavior: ScrollBehavior = prefersReducedMotion ? "auto" : "smooth";
 
+  const MAX_REBUILD_ATTEMPTS = 3;
   let rafPending = false;
   let currentProgress = 0;
   let book3D: MagicBook3D | null = null;
   let is3DActive = false;
+  let contextLost = false;
+  let isRebuilding = false;
+  let rebuildAttempts = 0;
+  let isSectionIntersecting = true;
+  let observerAttached = false;
+  let wakeRecoveryTimer = 0;
 
   const deactivate3D = () => {
     is3DActive = false;
@@ -159,6 +167,9 @@ function initStoryBook() {
     isReady: () => is3DActive && book3D !== null,
     open: () => (book3D ? book3D.open() : Promise.resolve()),
     revealInk: () => (book3D ? book3D.revealInk() : Promise.resolve()),
+    snapToReading: (progress: number) => {
+      book3D?.snapToReading(progress);
+    },
   };
 
   const getSectionMetrics = () => {
@@ -372,52 +383,134 @@ function initStoryBook() {
   window.addEventListener("resize", requestUpdate, { passive: true });
   updateBookPosition();
 
-  if (!prefersReducedMotion && canvas && supportsWebGL()) {
-    const textureUrls = readTextureUrls(canvas);
-    if (textureUrls) {
-      MagicBook3D.create({
-        canvas,
-        textures: textureUrls,
-        onProgress: (fraction) => {
-          reportBootProgress(fraction);
-        },
-        onContextLost: () => {
-          deactivate3D();
-        },
-      })
-        .then((instance) => {
-          book3D = instance;
-          is3DActive = true;
-          document.documentElement.classList.add("has-book-3d");
-          instance.resize();
-          updateBookPosition();
+  const replaceCanvas = (oldCanvas: HTMLCanvasElement): HTMLCanvasElement => {
+    const fresh = oldCanvas.cloneNode(false) as HTMLCanvasElement;
+    oldCanvas.replaceWith(fresh);
+    return fresh;
+  };
 
-          if ("IntersectionObserver" in window) {
-            const observer = new IntersectionObserver(
-              (entries) => {
-                const entry = entries[0];
-                if (!entry) return;
-                if (document.body.classList.contains("book-locked")) {
-                  instance.setPaused(false);
-                  return;
-                }
-                instance.setPaused(!entry.isIntersecting);
-              },
-              { rootMargin: "150px 0px" }
-            );
-            observer.observe(section);
-          }
+  const attachSectionObserver = () => {
+    if (observerAttached || !("IntersectionObserver" in window)) return;
+    observerAttached = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isSectionIntersecting = entry.isIntersecting;
+        if (!book3D) return;
+        if (document.body.classList.contains("book-locked")) {
+          book3D.setPaused(false);
+          return;
+        }
+        book3D.setPaused(!isSectionIntersecting);
+      },
+      { rootMargin: "150px 0px" }
+    );
+    observer.observe(section);
+  };
 
-          window.requestAnimationFrame(() => {
-            reportBootDone(true);
-          });
-        })
-        .catch(() => {
-          deactivate3D();
-        });
-    } else {
-      reportBootDone(false);
+  const textureUrls = activeCanvas ? readTextureUrls(activeCanvas) : null;
+
+  const mountBook3D = async (replaceDomCanvas: boolean, isRecovery: boolean): Promise<void> => {
+    if (isRebuilding || !activeCanvas || !textureUrls) return;
+    isRebuilding = true;
+
+    if (isRecovery) {
+      rebuildAttempts += 1;
+      book3D?.dispose();
+      book3D = null;
+      if (replaceDomCanvas) {
+        activeCanvas = replaceCanvas(activeCanvas);
+      }
     }
+
+    try {
+      const instance = await MagicBook3D.create({
+        canvas: activeCanvas,
+        textures: textureUrls,
+        onProgress: isRecovery
+          ? undefined
+          : (fraction) => {
+            reportBootProgress(fraction);
+          },
+        onContextLost: () => {
+          contextLost = true;
+          deactivate3D();
+        },
+        onContextRestored: () => {
+          if (wakeRecoveryTimer) {
+            window.clearTimeout(wakeRecoveryTimer);
+            wakeRecoveryTimer = 0;
+          }
+          if (rebuildAttempts < MAX_REBUILD_ATTEMPTS) {
+            void mountBook3D(false, true);
+          }
+        },
+      });
+
+      book3D = instance;
+      is3DActive = true;
+      contextLost = false;
+      document.documentElement.classList.add("has-book-3d");
+      instance.resize();
+
+      const { rect, travelDistance } = getSectionMetrics();
+      const scrolledInside = Math.min(Math.max(-rect.top, 0), travelDistance);
+      const bookLocked = document.body.classList.contains("book-locked");
+      currentProgress = bookLocked ? 0 : scrolledInside / travelDistance;
+
+      if (!bookLocked) {
+        instance.snapToReading(currentProgress);
+      }
+      updateBookPosition();
+      instance.setPaused(!bookLocked && !isSectionIntersecting);
+      attachSectionObserver();
+
+      window.requestAnimationFrame(() => {
+        reportBootDone(true);
+      });
+    } catch {
+      deactivate3D();
+    } finally {
+      isRebuilding = false;
+    }
+  };
+
+  if (!prefersReducedMotion && activeCanvas && supportsWebGL() && textureUrls) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (wakeRecoveryTimer) {
+          window.clearTimeout(wakeRecoveryTimer);
+          wakeRecoveryTimer = 0;
+        }
+        return;
+      }
+
+      if (contextLost && !isRebuilding && rebuildAttempts < MAX_REBUILD_ATTEMPTS) {
+        if (wakeRecoveryTimer) window.clearTimeout(wakeRecoveryTimer);
+        wakeRecoveryTimer = window.setTimeout(() => {
+          wakeRecoveryTimer = 0;
+          if (contextLost && !isRebuilding && rebuildAttempts < MAX_REBUILD_ATTEMPTS) {
+            void mountBook3D(true, true);
+          }
+        }, 200);
+      } else if (is3DActive && book3D) {
+        book3D.resize();
+        updateBookPosition();
+      }
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      if (contextLost && !isRebuilding && rebuildAttempts < MAX_REBUILD_ATTEMPTS) {
+        void mountBook3D(true, true);
+      } else if (is3DActive && book3D) {
+        book3D.resize();
+        updateBookPosition();
+      }
+    });
+
+    void mountBook3D(false, false);
   } else {
     reportBootDone(false);
   }

@@ -14,9 +14,6 @@
   --color-alice-pearl: #f8fafc;
 
   /* Acciones y neutros del Grimorio */
-  --color-whatsapp-emerald: #059669;
-  --color-whatsapp-emerald-dark: #047857;
-  --color-whatsapp-emerald-light: #10b981;
   --color-night-void: #090512;
   --color-shell-obsidian: #130b24;
   --color-parchment-ink: #2f1b16;
@@ -152,6 +149,29 @@ html:not(.has-book-3d) body.book-locked #main-story-content {
   object-position: center;
 }
 
+.shell-bg-fallback {
+  transition: opacity 0.7s ease;
+}
+
+.shell-bg-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+html.has-bg-3d .shell-bg-3d-canvas {
+  opacity: 1;
+}
+
+html.has-bg-3d .shell-bg-fallback {
+  opacity: 0;
+}
+
 .shell-video-bg__scrim {
   position: absolute;
   inset: 0;
@@ -179,17 +199,14 @@ html:not(.has-book-3d) body.book-locked #main-story-content {
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
 }
 
-.text-gold-gradient {
-  background: linear-gradient(
-    135deg,
-    var(--color-rapunzel-gold) 0%,
-    #fff4cf 48%,
-    var(--color-rapunzel-gold-deep) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+@media (forced-colors: active) {
+  .text-royal-gradient {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: CanvasText;
+    filter: none;
+  }
 }
 
 /* Tarjeta de cristal oscuro translúcido con filigrana oro/plata */
@@ -215,7 +232,7 @@ html:not(.has-book-3d) body.book-locked #main-story-content {
   position: absolute;
   inset: 6px;
   border: 1px solid rgba(226, 232, 240, 0.18);
-  border-radius: inherit;
+  border-radius: calc(var(--radius-card) - 6px);
   pointer-events: none;
 }
 
@@ -223,10 +240,6 @@ html:not(.has-book-3d) body.book-locked #main-story-content {
   text-shadow:
     0 2px 8px rgba(0, 0, 0, 0.85),
     0 1px 2px rgba(0, 0, 0, 0.9);
-}
-
-.text-shadow-ink {
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
 }
 
 /* Cierre principal fuera de secciones */
@@ -269,22 +282,9 @@ html:not(.has-book-3d) body.book-locked #main-story-content {
   margin-top: 8px;
   font-family: var(--font-script);
   font-size: clamp(1.85rem, 7.5vw, 2.35rem);
-  line-height: 1.18;
+  line-height: 1.24;
   color: var(--color-alice-pearl);
-}
-
-@keyframes glowPulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 12px rgba(245, 199, 103, 0.35),
-      0 0 24px rgba(114, 221, 247, 0.18);
-  }
-  50% {
-    box-shadow:
-      0 0 22px rgba(245, 199, 103, 0.65),
-      0 0 38px rgba(114, 221, 247, 0.38);
-  }
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {

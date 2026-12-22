@@ -83,12 +83,12 @@ components:
     padding: "13px 18px"
     width: "100%"
   button-download:
-    backgroundColor: "{colors.lantern-gold}"
-    textColor: "{colors.gilded-ink}"
+    backgroundColor: "{colors.shell-obsidian}"
+    textColor: "{colors.pearl-ink}"
     typography: "{typography.ui-label}"
     rounded: "{rounded.pill}"
-    padding: "13px 18px"
-    width: "100%"
+    padding: "11px 20px"
+    width: "276px"
   button-maps:
     backgroundColor: "{colors.lantern-gold}"
     textColor: "{colors.gilded-ink}"
@@ -136,7 +136,7 @@ La interfaz se concibe como un cuento nocturno teatral y luminoso: un libro enca
 El sistema evita explícitamente dos extremos opuestos: la caricatura infantil plana de colores saturados sin atmósfera y el minimalismo corporativo blanco de apariencia fría. La fantasía debe sentirse solemne, festiva y legible para invitados de todas las edades en pantallas móviles reales, preservando siempre el equilibrio visual entre ambas quinceañeras.
 
 **Key Characteristics:**
-- Escenografía nocturna en capas: telón oscuro fijo (`#090512` / `#130B24`) detrás de artefactos ilustrados con sombra profunda y cristal translúcido ahumado.
+- Escenografía nocturna en capas 3D: telón oscuro fijo (`#090512` / `#130B24`) con un fondo Three.js multicapa ligero (`bg-3d-scene.ts`) detrás de artefactos 3D e ilustrados con sombra profunda y cristal translúcido ahumado.
 - Armonía bimetálica oro y plata que entrelaza el mundo de Arianna (`#F5C767`, `#9B5DE5`, `#2D1446`) con el de Arianny (`#72DDF7`, `#112A46`, `#E2E8F0`).
 - Contraste claro entre superficies oscuras con texto perla iluminado (`#F8FAFC`) y superficies de pergamino ilustrado con tinta sepia profunda (`#2F1B16`).
 - Controles interactivos accesibles y táctiles (`min-height: 44px`): botón reliquia en portada (`MagicButton`) y píldoras con doble borde metálico, foco visible y estados pendientes explícitos sin enlaces rotos.
@@ -171,13 +171,13 @@ Una paleta nocturna bimetálica que contrapone los tonos cálidos de linterna y 
 ### Named Rules
 **The Dual-Realm Balance Rule.** Ningún contenedor nocturno ni degradado real debe inclinarse por un solo reino: combina siempre Crepúsculo Real (`#2D1446`) u Oro de Linterna (`#F5C767`) con Bosque Nocturno (`#112A46`), Celeste Maravilla (`#72DDF7`) o Plata Estelar (`#E2E8F0`). Prueba de auditoría: en cada sección nocturna deben convivir acentos cálidos dorados/lavanda y acentos fríos celeste/plata.
 
-**The Solid-Ink Export Rule.** Todo texto dentro del Pase Real descargable (`#pase-descargable`) debe usar colores sólidos explícitos (`#FFFFFF`, `#F5C767`, `#F8FAFC`) y nunca `background-clip: text`, garantizando capturas limpias y sin artefactos al renderizar con `html2canvas`.
+**The Solid-Ink Export Rule.** Todo texto dentro del Pase Real descargable (`#pase-descargable`, tanto en la textura `CanvasTexture` Retina de `1600×900` como en el respaldo DOM para `html2canvas`) debe usar colores sólidos explícitos (`#FFFFFF`, `#F5C767`, `#F8FAFC`) y nunca `background-clip: text`, garantizando descargas PNG limpias y sin artefactos.
 
 ## Typography
 
 - **Display Font:** `Cinzel Decorative, serif` (pesos `400` y `700`) — aporta presencia heráldica de portada de cuento a títulos de sección (`SectionHeader`), nombres de los padres y dígitos del contador.
 - **Script Font:** `Great Vibes, cursive` (peso `400`) — voz caligráfica reservada a nombres propios ceremoniales (`Arianna & Arianny`, invitado del Pase Real y firma de cierre).
-- **Body & UI Font:** `Cormorant Garamond, serif` (pesos `400`, `600`, `700` e itálica `400`) — serif literaria de alto contraste que mantiene lectura fluida y clásica en párrafos, horarios, píldoras y botones.
+- **Body & UI Font:** `Cormorant Garamond, serif` (pesos `400`, `600`, `700` e itálicas `400`, `600`, `700`) — serif literaria de alto contraste que mantiene lectura fluida y clásica en párrafos, horarios, píldoras y botones.
 
 ### Hierarchy
 - **Display Script** (`400`, fluido de `1.22rem` a `1.9rem` en portada/pase y hasta `2.35rem` en cierre, interlineado `1.08`–`1.18`): Firma de las quinceañeras y nombre personalizado del invitado en el Pase Real.
@@ -193,8 +193,9 @@ Una paleta nocturna bimetálica que contrapone los tonos cálidos de linterna y 
 ## Layout
 
 - **Contenedor tipo smartphone:** Toda la invitación vive dentro de una columna única centrada (`#invitation-shell`, ancho máximo `480px`, `min-height: 100dvh`, `container-type: inline-size`, `overflow-x: clip`), flanqueada en escritorio por un telón fijo difuminado (`#desktop-backdrop`, `blur(26px) brightness(0.32) saturate(1.15)`).
-- **Telón animado y portada bloqueada:** Un video de fondo fijo (`#shell-video-bg`, ancho máximo `480px`) cubierto por un velo oscuro vertical (`rgba(16, 8, 32, 0.34)` -> `0.22` -> `0.46`) corre bajo todo el contenido. En la portada, un libro en video (`00_video_bg_book.mp4`) compuesto con `mix-blend-mode: screen` sobre un respaldo negro silueteado (`.hero-book-backing`) se oculta al abrirse, desbloquea `body.book-locked` y transfiere el foco a `#seccion-cuento-heading`.
-- **Libro abierto interactivo:** La sección del cuento ocupa `215dvh` con un viewport pegajoso (`position: sticky; height: 100dvh`) que desliza una pista horizontal de `200%` de ancho (`touch-action: pan-y`) desde `0%` (página izquierda) hasta `-50%` (página derecha), sincronizada con scroll, swipe táctil y botones.
+- **Telón 3D multicapa y portada bloqueada:** Un escenario Three.js fijo y ligero (`#shell-bg-3d-canvas`, ancho máximo `480px`, `bg-3d-scene.ts`) reemplaza al antiguo video `00_animated_bg.mp4` combinando cielo nocturno, los dos reinos con máscara alfa gradual, linternas doradas flotantes, cartas giratorias de Alicia y polvo estelar bimetálico con parallax al scroll y al puntero (respaldado por `01_fondo_continuo.webp` ante `prefers-reduced-motion`, `saveData` o falta de WebGL). Una pantalla de carga instantánea (`SplashScreen`) sincroniza la apertura con el libro 3D y `xv:bg-3d-ready`.
+- **Libro 3D unificado:** `HeroBook` y `StoryBook` comparten una sola escena Three.js transparente con portada, 4 paradas interactivas (scroll y arrastre/swipe), 4 láminas ilustradas a página completa, cinta dorada exclusiva del lado de Rapunzel y 4 marcadores táctiles. El cuerpo utiliza `svh` y guardia de `resize` para evitar saltos por la barra móvil.
+- **Presupuesto GPU móvil:** Máximo **2 contextos WebGL activos simultáneamente** (el fondo 3D ligero + el Libro 3D unificado), gestionado mediante `IntersectionObserver` y pausa automática en `visibilitychange`.
 - **Arquitectura semántica de 6 secciones + cierre:** Un único `<h1>` accesible en el contenedor principal, seis `<section>` independientes (`Nuestra Historia`, `La Fecha Mágica`, `El Reino de la Celebración`, `Sobre la Fiesta`, `Tu Pase Real`, `Comparte la Magia`) cada una iniciando con `SectionHeader`, y un `<footer>` de cierre fuera de las secciones.
 - **Breakpoints y escala fluida:** Tope de `480px` para el contenedor móvil y `@media (max-height: 700px)` para compactar el libro abierto en teléfonos bajos (`68dvh` de escenario); la tipografía fluida usa `clamp()` continuo en lugar de saltos `sm:` de `640px`.
 
@@ -204,7 +205,7 @@ La profundidad funciona como una **escenografía en capas** que separa tres plan
 
 **Shadow Vocabulary:**
 - **Marco del contenedor smartphone (`shell-frame`):** `0 0 60px rgba(0, 0, 0, 0.9), 0 0 1px 1px rgba(245, 199, 103, 0.18)` — separa la columna móvil de `480px` del fondo difuminado en escritorio con un filo dorado sutil.
-- **Artefactos ilustrados (`artifact-drop`):** `drop-shadow(0 16px 28px rgba(0, 0, 0, 0.78))` a `drop-shadow(0 20px 35px rgba(0, 0, 0, 0.78))` — eleva el libro abierto, calendario, pergamino, marco del contador, Pase Real y marco QR respetando su silueta transparente (y `.hero-book-backing` proyecta `0 22px 42px rgba(0, 0, 0, 0.78)` bajo el libro en video).
+- **Artefactos ilustrados (`artifact-drop`):** `drop-shadow(0 16px 28px rgba(0, 0, 0, 0.78))` a `drop-shadow(0 20px 35px rgba(0, 0, 0, 0.78))` — eleva el calendario flotante, pergamino ilustrado, marco del contador, Pase Real flotante y marco QR (con halo bimetálico respiratorio) respetando su silueta transparente.
 - **Tarjetas de cristal real (`glass-card`):** `0 16px 38px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(226, 232, 240, 0.14), inset 0 0 24px rgba(155, 93, 229, 0.16)` junto a `backdrop-filter: blur(12px)` — profundidad de vidrio nocturno con doble perfilado interno.
 - **Botón WhatsApp (`whatsapp-glow`):** `0 10px 24px rgba(0, 0, 0, 0.48), 0 0 16px rgba(16, 185, 129, 0.28)` — halo esmeralda sutil que destaca la acción de confirmación.
 - **Control de audio flotante (`audio-pill`):** `0 6px 18px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(226, 232, 240, 0.16)` con `backdrop-filter: blur(10px)` — flotación ligera en la esquina superior derecha (`z-index: 50`).
@@ -231,12 +232,12 @@ Botón reliquia basado en silueta ilustrada PNG con barrido de luz bimetálico (
 - **Forma y espacio:** Sin borde rectangular ni relleno propio; imagen decorativa con `aria-hidden="true"` cuando `alt=""` y etiqueta centrada con relleno lateral de `17%` en `Cinzel Decorative` `700` color Marfil Iluminado (`#F8E5B8`).
 - **Estados:** En `:hover`, `:active` y `:focus-visible` escala a `1.04`, eleva brillo (`brightness(1.16)`) con doble halo dorado/plateado y dispara el barrido de haz y chispas; `:focus-visible` añade `outline: 2px solid #E2E8F0` con `outline-offset: 4px`. Respeta `prefers-reduced-motion: reduce`.
 
-### Action Pill Buttons (`.vip-btn-whatsapp`, `.vip-btn-download`, `.pergamino-maps-btn`, `.album-btn`)
-Botones píldora de acción clara y objetivo táctil cómodo (`min-height: 44px`–`48px`) para los pasos clave del invitado, todos con `:focus-visible` explícito y estados `:disabled` / `.is-pending` cuando un dato aún está por confirmarse.
-- **WhatsApp RSVP:** Ancho `100%`, `min-height: 48px`, relleno `13px 18px`, degradado esmeralda (`#047857` -> `#059669` -> `#10B981`), borde `1.5px solid #F5C767`, texto `#FFFFFF`.
-- **Descargar Pase:** Ancho `100%`, `min-height: 48px`, relleno `13px 18px`, degradado dorado (`#F5C767` -> `#FFE6A3` -> `#D49B35`), borde `1px solid #FFF3C4`, texto `#241206`; carga `html2canvas` bajo demanda al hacer clic.
-- **Google Maps (sobre pergamino):** `min-height: 44px`, relleno `10px 18px`, degradado dorado (`#F5C767` -> `#D49B35`), borde `1px solid #8C5F13`, texto `#241206`; en estado pendiente se renderiza como `<button disabled class="is-pending">`.
-- **Álbum Compartido:** `min-height: 44px`, relleno `11px 22px`, degradado translúcido Lavanda-Celeste, borde `1px solid rgba(226, 232, 240, 0.65)`, texto `#F8FAFC`; en estado pendiente se renderiza como `<button disabled class="is-pending">`.
+### Action Pill Buttons (`.pergamino-maps-btn`, `.album-btn`, `.vip-btn-download-glass`) & VIP `MagicButton`
+Botones táctiles cómodos (`min-height: 44px`–`48px`) para los pasos clave del invitado, todos con `:focus-visible` explícito y estados `:disabled` / `.is-pending` cuando un dato aún está por confirmarse.
+- **WhatsApp RSVP (`MagicButton`):** Ilustración `button_03_whatsapp.png` (esmeralda con filigrana oro/plata), `max-width: 356px`, carga perezosa (`loading="lazy"`), etiqueta en `Cormorant Garamond` `700` marfil (`#FFF6DC`) para máxima legibilidad en `320px+`.
+- **Descargar Pase (`.vip-btn-download-glass`):** Píldora secundaria de cristal ahumado (`rgba(19, 11, 36, 0.8)` + `blur(10px)`), `max-width: 276px`, `min-height: 46px`, borde dorado `rgba(245, 199, 103, 0.52)`, ícono oro `#F5C767`; exporta directamente un **PDF 1.4 de alta resolución (`Pase_XV_Arianna_Arianny.pdf`)** sin dependencias externas desde el compositor 2D (conservando `html2canvas` solo como respaldo).
+- **Google Maps (`MagicButton`, debajo del pergamino):** Ilustración `button_02_maps.png` (brújula dorada + filigrana plateada, interior crema champán `#DCCFB3`), `max-width: 356px`, `loading="lazy"`, **tinta oscura `#241206`** (`11.7:1` AAA) y padding asimétrico `19%` izquierdo / `13%` derecho; en estado pendiente usa `disabled={true}` sin chispas.
+- **Álbum Compartido (`MagicButton`):** Ilustración `button_05_album.png` (zafiro nocturno con filigrana oro/plata), `max-width: 356px`, `loading="lazy"`, etiqueta en `Cormorant Garamond` `700` marfil (`#FFF6DC`); en estado pendiente se renderiza con `disabled={true}` sin chispas.
 
 ### Story Book Navigation & Dots (`.story-nav-btn`, `.story-dot`)
 Controles compactos bajo el libro abierto (`min-height: 44px`, relleno `10px 16px`, borde dorado) con opacidad mínima `0.74` en `.is-muted` para garantizar lectura cómoda y contraste suficiente en adultos mayores.
@@ -245,12 +246,14 @@ Controles compactos bajo el libro abierto (`min-height: 44px`, relleno `10px 16p
 Cápsula discreta fija en la esquina superior derecha (`min-height: 44px`, relleno `10px 15px`, `z-index: 50`) que aparece solo tras abrir el libro y se oculta automáticamente si no existe archivo de audio disponible. Respeta `prefers-reduced-motion` deteniendo el pulso del ícono.
 
 ### Royal Glass Card (`.royal-glass-card`) & Live Banner (`.countdown-live-banner`)
-Contenedores nocturnos para `Código de Vestimenta`, `Lluvia de Sobres`, `Comparte la Magia` y bienvenida en vivo del contador (`radius: 16px`, cristal ahumado Crepúsculo-Bosque con doble filete oro/plata).
+Contenedor nocturno usado en el banner de bienvenida en vivo del contador (`radius: 16px`, cristal ahumado Crepúsculo-Bosque con doble filete oro/plata y radio interior concéntrico `10px`).
 
-### Signature Artifacts (Pase Real, Ventanas del Contador, Marco QR)
-- **Pase Real (`#pase-descargable`):** Ilustración de boleto con superposición centrada (`18%` de margen), halo radial oscuro, `overflow-wrap: anywhere` en nombres largos y cápsulas píldora (`.vip-pass-pill`, relleno `4px 10px`) en colores sólidos compatibles con `html2canvas`.
-- **Ventanas del Contador (`.countdown-windows-grid`):** Rejilla de 4 columnas iguales (`role="timer" aria-live="off"`) alineada sobre las ventanas del marco ilustrado.
-- **Marco QR (`.qr-frame-wrap`):** Contenedor cuadrado (`min(86%, 290px)`) con ranura interior (`inset: 23.5%`, radio `8px`) y mensaje pendiente legible hasta recibir el QR definitivo.
+### Signature Artifacts (Placa del Protocolo, Pase Real, Pergamino de Ubicación, Contador Flip 3D, Marco QR)
+- **Placa Reliquia de Protocolo (`13_marco_protocolo.png`, `PartyDetails.astro`):** Marco vertical bimetálico oro/plata coronado con dos cámaras divididas al `50%` (arriba: `Código de Vestimenta` → **`Formal`** + pastillas visuales tachadas `✕ Morados` y `✕ Azul celeste`; abajo: `Lluvia de Sobres` conservando el sobre rojo vino `09_icono_sobres.webp` de alto contraste). Flota suavemente en conjunto (`protocolFloat`, `5.8s`).
+- **Pase Real (`#pase-descargable`, `vip-pass-export.ts`):** Ilustración 2D nítida de `10_boleto_pase.webp` a gran formato (absorbiendo los márgenes transparentes laterales) con sombra profunda y la misma flotación suave que el calendario (`vipPassFloat`, `5.8s ease-in-out infinite`). Usa las fuentes exactas del libro de cuentos en proporciones equilibradas (`Cinzel Decorative 400` sutil en kicker, `Great Vibes` esculpido protagonista solo en el nombre del invitado, `Cormorant Garamond` itálica con **dígito destacado en `Cinzel Decorative 700`** para *Válido para X Personas*, y `Cinzel Decorative 700` discreto en `MESA #X`) con descarga directa **PDF 1.4 (`1600×980`)** sin librerías externas.
+- **Pergamino de Ubicación (`.pergamino-container`):** Ilustración 2D nítida (`07_pergamino_ubicacion.webp`, sangrada al `106%` con `drop-shadow` directo en el `<img>`), zona segura arriba del castillo (`top: 22.5%; bottom: 28.5%`) con `<h3>` para el salón, `<address>`, horarios en rejilla de 2 columnas con `lining-nums tabular-nums`, nota sin recuadro rectangular y botón `MagicButton` (`button_02_maps.png`) debajo.
+- **Ventanas del Contador Flip 3D (`.countdown-windows-grid`):** Rejilla de 4 columnas iguales (`role="timer" aria-live="off"`) con volteo 3D CSS por perspectiva (`rotateX`) al cambiar cada cifra (`tabular-nums`) bajo el calendario flotante (`12_calendario.webp`).
+- **Marco QR (`.qr-frame-wrap`):** Marco ilustrado (`11_marco_qr.webp`) flotando **libre sobre el fondo 3D sin caja `.royal-glass-card`**, con halo bimetálico respiratorio, ranura interior **100% plana, frontal y escaneable** (`inset: 23.5%`, radio `8px`) y `MagicButton` (`button_05_album.png`) debajo.
 
 ## Do's and Don'ts
 

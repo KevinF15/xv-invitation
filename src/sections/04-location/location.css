@@ -3,119 +3,175 @@
   width: 100%;
 }
 
-.pergamino-container {
+.pergamino-stage {
   position: relative;
   width: 100%;
-  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.72));
+}
+
+.pergamino-container {
+  position: relative;
+  width: 106%;
+  margin-left: -3%;
+  margin-top: -2%;
+  margin-bottom: -2%;
+}
+
+.pergamino-img {
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.74));
 }
 
 .pergamino-overlay {
   position: absolute;
-  top: 18%;
-  bottom: 18%;
-  left: 15%;
-  right: 15%;
+  top: 22.5%;
+  bottom: 28.5%;
+  left: 14.5%;
+  right: 14.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: clamp(9px, 2vw, 14px);
+  gap: clamp(8px, 2.2vw, 14px);
   color: var(--color-rapunzel-twilight);
 }
 
 .pergamino-venue-box {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 4px;
 }
 
-.pergamino-venue-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1rem, 4vw, 1.18rem);
-  line-height: 1.25;
-  color: var(--color-rapunzel-twilight);
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.75);
-}
-
-.pergamino-venue-address {
+.pergamino-venue-lead {
+  margin: 0;
   font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 600;
-  font-size: clamp(0.9rem, 3.5vw, 1.02rem);
-  line-height: 1.3;
+  font-size: clamp(0.92rem, 3.5vw, 1.06rem);
+  line-height: 1.2;
   color: var(--color-parchment-ink-muted);
 }
 
-.pergamino-maps-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--color-rapunzel-gold) 0%, var(--color-rapunzel-gold-deep) 100%);
-  border: 1px solid #8c5f13;
-  color: var(--color-gilded-ink);
+.pergamino-venue-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.16rem, 4.8vw, 1.48rem);
+  line-height: 1.2;
+  color: var(--color-rapunzel-twilight);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.8);
+}
+
+.pergamino-venue-address {
+  font-style: normal;
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: clamp(0.88rem, 3.4vw, 0.98rem);
-  text-decoration: none;
-  box-shadow:
-    0 6px 14px rgba(58, 34, 24, 0.25),
-    inset 0 1px 0 rgba(255, 248, 220, 0.7);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-}
-
-.pergamino-maps-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(58, 34, 24, 0.35);
-}
-
-.pergamino-maps-btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.pergamino-maps-btn:focus-visible {
-  outline: 2px solid var(--color-rapunzel-twilight);
-  outline-offset: 3px;
-}
-
-.pergamino-maps-btn.is-pending {
-  opacity: 0.78;
-  cursor: not-allowed;
-  background: rgba(245, 199, 103, 0.36);
-  border-style: dashed;
-  box-shadow: none;
+  font-size: clamp(0.95rem, 3.6vw, 1.12rem);
+  line-height: 1.3;
+  font-variant-numeric: lining-nums;
+  color: var(--color-parchment-ink-muted);
+  max-width: 34ch;
+  text-wrap: balance;
 }
 
 .pergamino-schedule {
   width: 100%;
-  padding: 8px 10px;
-  border-top: 1px solid rgba(140, 95, 19, 0.35);
-  border-bottom: 1px solid rgba(140, 95, 19, 0.35);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  margin: 0;
+  padding: clamp(8px, 2vw, 12px) 4px;
+  border-top: 1px solid rgba(140, 95, 19, 0.38);
+  border-bottom: 1px solid rgba(140, 95, 19, 0.38);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6px;
 }
 
-.pergamino-schedule-item {
+.pergamino-schedule-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 4px;
+}
+
+.pergamino-schedule-col + .pergamino-schedule-col {
+  border-left: 1px solid rgba(140, 95, 19, 0.34);
+}
+
+.pergamino-schedule-label {
   font-family: var(--font-serif);
-  font-size: clamp(0.88rem, 3.4vw, 1rem);
-  line-height: 1.32;
-  color: var(--color-parchment-ink);
+  font-weight: 700;
+  font-size: clamp(0.76rem, 2.7vw, 0.88rem);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-parchment-ink-muted);
+}
+
+.pergamino-schedule-time {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(1.06rem, 4.2vw, 1.3rem);
+  line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-rapunzel-twilight);
 }
 
 .pergamino-note {
+  margin: 0;
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 600;
-  font-size: clamp(0.84rem, 3.3vw, 0.95rem);
-  line-height: 1.35;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 3.4vw, 1.04rem);
+  line-height: 1.32;
+  font-variant-numeric: lining-nums;
   color: var(--color-parchment-ink);
-  background: rgba(245, 199, 103, 0.16);
-  border-radius: 8px;
-  padding: 8px 10px;
-  border: 1px solid rgba(166, 120, 40, 0.28);
+  max-width: 33ch;
+  text-wrap: balance;
+}
+
+.location-cta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.location-maps-magic {
+  width: 100%;
+  max-width: 356px;
+  margin-inline: auto;
+}
+
+.location-maps-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.location-maps-magic .magic-btn__label {
+  padding: 0 13% 0 19%;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(0.92rem, 3.8vw, 1.08rem);
+  letter-spacing: 0.02em;
+  color: var(--color-gilded-ink);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.72);
+  white-space: nowrap;
+}
+
+.location-maps-pending-note {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--color-alice-silver);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-maps-magic {
+    transition: none;
+  }
 }

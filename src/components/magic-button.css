@@ -2,6 +2,7 @@
   position: relative;
   display: inline-grid;
   place-items: center;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -123,9 +124,9 @@
   box-shadow: 0 0 8px rgba(226, 232, 240, 0.9);
 }
 
-.magic-btn:hover,
-.magic-btn:active,
-.magic-btn:focus-visible {
+.magic-btn:not(:disabled):hover,
+.magic-btn:not(:disabled):active,
+.magic-btn:not(:disabled):focus-visible {
   transform: scale(1.04);
   filter:
     brightness(1.16)
@@ -133,19 +134,25 @@
     drop-shadow(4px 0 10px rgba(226, 232, 240, 0.55));
 }
 
-.magic-btn:is(:hover, :active, :focus-visible) .magic-btn__beam {
+.magic-btn:not(:disabled):is(:hover, :active, :focus-visible) .magic-btn__beam {
   animation: magicBeamSweep 1.35s ease-in-out 1 forwards;
 }
 
-.magic-btn:is(:hover, :active, :focus-visible) .magic-btn__sparkle {
+.magic-btn:not(:disabled):is(:hover, :active, :focus-visible) .magic-btn__sparkle {
   animation: magicSparkleDrift 1.45s ease-out 1 forwards;
   animation-delay: var(--delay, 0s);
 }
 
 .magic-btn:focus-visible {
-  outline: 2px solid var(--color-alice-silver);
+  outline: 2px solid var(--color-alice-sky);
   outline-offset: 4px;
   border-radius: 9999px;
+}
+
+.magic-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+  filter: saturate(0.68) brightness(0.92);
 }
 
 .magic-btn__label {
@@ -203,6 +210,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .magic-btn,
+  .magic-btn:not(:disabled):hover,
+  .magic-btn:not(:disabled):active,
+  .magic-btn:not(:disabled):focus-visible {
+    transform: none;
+    transition: none;
+  }
+
+  .magic-btn:not(:disabled):is(:hover, :active, :focus-visible) .magic-btn__beam,
+  .magic-btn:not(:disabled):is(:hover, :active, :focus-visible) .magic-btn__sparkle,
   .magic-btn__beam,
   .magic-btn__sparkle {
     animation: none;

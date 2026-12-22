@@ -1,10 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import libroCerrado from "../../assets/04_libro_cerrado.webp";
-import escudoCentral from "../../assets/03_escudo_central.webp";
+import { Sparkle } from "@lucide/astro";
+import libroCerrado from "../../assets/01_closed_book.webp";
+import escudoCentral from "../../assets/royal_crest.webp";
 import { eventConfig } from "../../config/event";
-import MagicButton from "../../components/MagicButton.astro";
-import heroButtonImg from "../../assets/button/button_01_hero.png";
 import "./hero.css";
 ---
 
@@ -26,7 +25,7 @@ import "./hero.css";
 					class="hero-book-img"
 				/>
 
-				<p class="hero-book-title text-royal-gradient">Nuestros XV Años</p>
+				<p class="hero-book-title">XV AÑOS</p>
 
 				<div class="hero-crest-wrap">
 					<Image
@@ -41,18 +40,31 @@ import "./hero.css";
 					/>
 				</div>
 
-				<p class="hero-book-names text-royal-gradient">{eventConfig.twins.shortPair}</p>
+				<p class="hero-book-names">{eventConfig.twins.shortPair}</p>
 			</div>
 		</div>
 
-		<MagicButton
+		<button
 			id="hero-open-btn"
-			image={heroButtonImg}
-			alt=""
-			class="hero-magic-cta"
+			type="button"
+			class="hero-open-cue"
 		>
-			Haz click para empezar
-		</MagicButton>
+			<Sparkle
+				size={12}
+				fill="currentColor"
+				stroke-width={1.5}
+				class="hero-open-cue__spark hero-open-cue__spark--left"
+				aria-hidden="true"
+			/>
+			<span class="hero-open-cue__text">Toca el libro para abrir la historia</span>
+			<Sparkle
+				size={12}
+				fill="currentColor"
+				stroke-width={1.5}
+				class="hero-open-cue__spark hero-open-cue__spark--right"
+				aria-hidden="true"
+			/>
+		</button>
 	</div>
 </section>
 

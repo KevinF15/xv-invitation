@@ -82,16 +82,20 @@ html.has-book-3d .hero-book-fallback {
 
 .hero-book-title {
   position: absolute;
-  top: 25.5%;
+  top: 26%;
   left: 49%;
   transform: translateX(-50%);
-  width: 54%;
+  width: 52%;
   text-align: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(0.84rem, 3.6vw, 1.08rem);
-  letter-spacing: 0.06em;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(0.96rem, 3.8vw, 1.2rem);
+  letter-spacing: 0.2em;
   line-height: 1.2;
+  color: #e5be6b;
+  text-shadow:
+    0 -1px 2px rgba(18, 7, 30, 0.85),
+    0 2px 5px rgba(14, 5, 24, 0.8);
   pointer-events: none;
 }
 
@@ -121,29 +125,129 @@ html.has-book-3d .hero-book-fallback {
   top: 66.5%;
   left: 49%;
   transform: translateX(-50%);
-  width: 60%;
+  width: 50%;
   text-align: center;
   font-family: var(--font-script);
-  font-size: clamp(1.48rem, 6.2vw, 2.08rem);
+  font-size: clamp(1.32rem, 5.2vw, 1.72rem);
   line-height: 1.15;
+  color: #e5be6b;
+  text-shadow:
+    0 -1px 2px rgba(18, 7, 30, 0.85),
+    0 2px 6px rgba(14, 5, 24, 0.82);
   pointer-events: none;
 }
 
-.hero-magic-cta {
+.hero-open-cue {
   position: relative;
   z-index: 2;
-  width: min(98%, 420px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
   margin-top: 6px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  user-select: none;
+  animation: heroCueFloat 3.6s ease-in-out infinite;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.hero-open-cue:hover,
+.hero-open-cue:active {
+  transform: scale(1.03);
+  filter: brightness(1.12);
+}
+
+.hero-open-cue:focus-visible {
+  outline: 2px solid var(--color-alice-sky);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.hero-open-cue__text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.06rem, 4.2vw, 1.24rem);
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  background: linear-gradient(
+    105deg,
+    #d8ae58 0%,
+    #f4dc9c 36%,
+    #fff8e2 50%,
+    #e2e8f0 64%,
+    #d8ae58 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+  animation: heroCueShimmer 4.4s ease-in-out infinite;
+}
+
+.hero-open-cue__spark {
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+  animation: heroCueTwinkle 3.2s ease-in-out infinite;
+}
+
+.hero-open-cue__spark--left {
+  color: var(--color-rapunzel-gold);
+}
+
+.hero-open-cue__spark--right {
+  color: var(--color-alice-silver);
+  animation-delay: 1.6s;
+}
+
+@keyframes heroCueFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-2.5px);
+    opacity: 1;
+  }
+}
+
+@keyframes heroCueShimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  55%,
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes heroCueTwinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.84);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
 
 html.has-book-3d .hero-content {
   justify-content: flex-end;
-  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  padding-bottom: clamp(82px, 13.5dvh, 136px);
 }
 
 html.has-book-3d .hero-book-perspective {
   position: absolute;
-  inset: 10% 8% 22%;
+  inset: 6% 8% 22%;
   width: auto;
   margin: 0;
 }
@@ -156,4 +260,27 @@ html.has-book-3d .hero-book-card {
 
 .hero-section.is-opened {
   display: none;
+}
+
+@media (forced-colors: active) {
+  .hero-open-cue__text {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: ButtonText;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-open-cue,
+  .hero-open-cue__text,
+  .hero-open-cue__spark {
+    animation: none !important;
+  }
+
+  .hero-open-cue:hover,
+  .hero-open-cue:active {
+    transform: none;
+  }
 }

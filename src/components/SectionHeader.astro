@@ -1,4 +1,5 @@
 ---
+import { Sparkle } from "@lucide/astro";
 import "./section-header.css";
 
 interface Props {
@@ -29,15 +30,13 @@ const {
 
 	<div class="section-header__divider" aria-hidden="true">
 		<span class="section-header__line section-header__line--gold"></span>
-		<svg
-			viewBox="0 0 24 24"
-			width="14"
-			height="14"
+		<Sparkle
+			size={14}
 			fill="currentColor"
+			stroke-width={1.5}
 			class="section-header__star"
-		>
-			<path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-		</svg>
+			aria-hidden="true"
+		/>
 		<span class="section-header__line section-header__line--sky"></span>
 	</div>
 

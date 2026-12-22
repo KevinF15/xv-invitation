@@ -13,6 +13,8 @@ interface Props {
 	alt?: string;
 	width?: number;
 	sparkles?: boolean;
+	loading?: "eager" | "lazy";
+	disabled?: boolean;
 	class?: string;
 }
 
@@ -35,6 +37,8 @@ const {
 	alt = "",
 	width = 960,
 	sparkles = true,
+	loading = "eager",
+	disabled = false,
 	class: className = "",
 } = Astro.props;
 
@@ -103,9 +107,11 @@ const Tag = href ? "a" : "button";
 <Tag
 	id={id}
 	type={href ? undefined : type}
-	href={href}
-	target={target}
-	rel={rel}
+	href={disabled ? undefined : href}
+	target={disabled ? undefined : target}
+	rel={disabled ? undefined : rel}
+	disabled={href ? undefined : disabled}
+	aria-disabled={disabled ? "true" : undefined}
 	class:list={["magic-btn", className]}
 >
 	<img
@@ -115,8 +121,8 @@ const Tag = href ? "a" : "button";
 		height={optimizedImage.attributes.height}
 		alt={alt}
 		aria-hidden={alt === "" ? "true" : undefined}
-		loading="eager"
-		decoding="sync"
+		loading={loading}
+		decoding={loading === "lazy" ? "async" : "sync"}
 	/>
 
 	<span
@@ -132,7 +138,7 @@ const Tag = href ? "a" : "button";
 		</span>
 	</span>
 
-	{sparkles && (
+	{sparkles && !disabled && (
 		<span class="magic-btn__sparkles" aria-hidden="true">
 			{goldSparkles.map((s) => (
 				<span

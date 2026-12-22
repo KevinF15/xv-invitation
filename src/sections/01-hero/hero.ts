@@ -1,6 +1,32 @@
 import { animate } from "motion";
 
 const ROYAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const BOOK_OPENED_KEY = "xv:book-opened";
+const BOOK_SCROLL_KEY = "xv:scroll-y";
+
+function readSessionValue(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionValue(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
+
+function removeSessionValue(key: string): void {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
 
 function clearInlineRevealStyles(elements: HTMLElement[]): void {
   elements.forEach((el) => {
@@ -20,6 +46,42 @@ function initHeroBook() {
   const storySection = document.getElementById("seccion-cuento");
 
   if (!heroSection || !bookTrigger || !bookCard || !openBtn) return;
+
+  const wasDiscarded = Boolean(
+    (document as Document & { wasDiscarded?: boolean }).wasDiscarded
+  );
+  const saveCurrentScroll = () => {
+    if (!document.body.classList.contains("book-locked")) {
+      writeSessionValue(BOOK_SCROLL_KEY, String(Math.round(window.scrollY)));
+    }
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveCurrentScroll();
+  });
+  window.addEventListener("pagehide", saveCurrentScroll);
+
+  if (wasDiscarded && readSessionValue(BOOK_OPENED_KEY) === "1") {
+    const savedScroll = Number(readSessionValue(BOOK_SCROLL_KEY) ?? "0");
+    heroSection.classList.add("is-opened");
+    storySection?.classList.remove("is-awaiting-reveal");
+    document.body.classList.remove("book-locked");
+    document.body.style.overflowY = "auto";
+    window.dispatchEvent(new CustomEvent("xv:story-restored"));
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (Number.isFinite(savedScroll) && savedScroll > 0) {
+          window.scrollTo({ top: savedScroll, behavior: "instant" as ScrollBehavior });
+        }
+        window.dispatchEvent(new Event("resize"));
+      });
+    });
+    return;
+  }
+
+  removeSessionValue(BOOK_OPENED_KEY);
+  removeSessionValue(BOOK_SCROLL_KEY);
 
   if (document.body.classList.contains("book-locked")) {
     window.scrollTo(0, 0);
@@ -105,6 +167,7 @@ function initHeroBook() {
     heroSection.classList.add("is-opened");
     document.body.classList.remove("book-locked");
     document.body.style.overflowY = "auto";
+    writeSessionValue(BOOK_OPENED_KEY, "1");
     window.dispatchEvent(new Event("resize"));
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   };

@@ -1,77 +1,124 @@
 ---
 import { Image } from "astro:assets";
-import pergaminoUbicacion from "../../assets/07_pergamino_ubicacion.webp";
+import { MapPin } from "@lucide/astro";
+import pergaminoUbicacion from "../../assets/04_location_scroll.webp";
+import btnMapsImg from "../../assets/button/button_04_maps.png";
 import { eventConfig } from "../../config/event";
 import SectionHeader from "../../components/SectionHeader.astro";
+import MagicButton from "../../components/MagicButton.astro";
 import "./location.css";
 
 const isExternalMap = eventConfig.venue.mapsUrl !== "#";
-const venueName = eventConfig.venue.name.startsWith("[")
+const isVenuePending = eventConfig.venue.name.startsWith("[");
+const venueName = isVenuePending
 	? "Salón por confirmar"
 	: eventConfig.venue.name;
 const venueAddress = eventConfig.venue.address.startsWith("[")
-	? "Dirección exacta por confirmar"
+	? "Pronto compartiremos la dirección exacta"
 	: eventConfig.venue.address;
 ---
 
 <section
 	id="seccion-ubicacion"
-	class="location-section px-2 py-10"
+	class="location-section py-10"
 	aria-labelledby="seccion-ubicacion-heading"
 >
-	<SectionHeader id="seccion-ubicacion-heading" title="El Reino de la Celebración" />
-
-	<div class="pergamino-container reveal-card">
-		<Image
-			src={pergaminoUbicacion}
-			width={900}
-			format="webp"
-			quality={86}
-			loading="lazy"
-			decoding="async"
-			alt="Pergamino ilustrado del lugar y horario del evento"
-			class="w-full h-auto block select-none pointer-events-none"
+	<div class="px-4">
+		<SectionHeader
+			id="seccion-ubicacion-heading"
+			title="El Reino de la Celebración"
 		/>
+	</div>
 
-		<div class="pergamino-overlay">
-			<div class="pergamino-venue-box">
-				<p class="pergamino-venue-name">{venueName}</p>
-				<p class="pergamino-venue-address">{venueAddress}</p>
-			</div>
+	<div class="pergamino-stage">
+		<div class="pergamino-container reveal-card">
+			<Image
+				src={pergaminoUbicacion}
+				width={900}
+				format="webp"
+				quality={86}
+				loading="lazy"
+				decoding="async"
+				alt=""
+				aria-hidden="true"
+				class="pergamino-img w-full h-auto block select-none pointer-events-none"
+			/>
 
-			{isExternalMap ? (
-				<a
-					href={eventConfig.venue.mapsUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="pergamino-maps-btn"
-				>
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 shrink-0" aria-hidden="true">
-						<path fill-rule="evenodd" d="m11.54 22.351.07.04.028.016a.76.76 0 0 0 .723 0l.028-.015.071-.041a16.975 16.975 0 0 0 1.144-.742 19.58 19.58 0 0 0 2.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 0 0-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 0 0 2.682 2.282 16.975 16.975 0 0 0 1.145.742ZM12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd" />
-					</svg>
-					<span>Ver Ubicación en Google Maps</span>
-				</a>
-			) : (
-				<button type="button" disabled class="pergamino-maps-btn is-pending">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 shrink-0" aria-hidden="true">
-						<path fill-rule="evenodd" d="m11.54 22.351.07.04.028.016a.76.76 0 0 0 .723 0l.028-.015.071-.041a16.975 16.975 0 0 0 1.144-.742 19.58 19.58 0 0 0 2.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 0 0-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 0 0 2.682 2.282 16.975 16.975 0 0 0 1.145.742ZM12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd" />
-					</svg>
-					<span>Ubicación en Maps por confirmar</span>
-				</button>
-			)}
+			<div class="pergamino-overlay">
+				<div class="pergamino-venue-box">
+					<p class="pergamino-venue-lead">Se celebrará en el</p>
+					<h3 class="pergamino-venue-name">{venueName}</h3>
+					<address class="pergamino-venue-address">
+						{venueAddress}
+					</address>
+				</div>
 
-			<div class="pergamino-schedule">
-				<p class="pergamino-schedule-item">
-					<strong>Recepción de Invitados:</strong> 7:00 PM – 8:00 PM
+				<dl class="pergamino-schedule">
+					<div class="pergamino-schedule-col">
+						<dt class="pergamino-schedule-label">Recepción</dt>
+						<dd class="pergamino-schedule-time">
+							{eventConfig.dates.receptionRange}
+						</dd>
+					</div>
+					<div class="pergamino-schedule-col">
+						<dt class="pergamino-schedule-label">Gran Entrada</dt>
+						<dd class="pergamino-schedule-time">
+							<time datetime="20:30">
+								{eventConfig.dates.entranceHour}
+							</time>
+						</dd>
+					</div>
+				</dl>
+
+				<p class="pergamino-note">
+					El acceso al salón será durante el horario de recepción,
+					para que a las {eventConfig.dates.entranceHour} recibamos
+					juntos a las quinceañeras en su gran entrada.
 				</p>
-				<p class="pergamino-schedule-item">
-					<strong>Gran Entrada de las Quinceañeras:</strong> 8:30 PM
-				</p>
 			</div>
-
-			<p class="pergamino-note">
-				Te agradecemos llegar puntual para ubicarte cómodamente en tu mesa y disfrutar juntos de la entrada triunfal.
-			</p>
 		</div>
+	</div>
+
+	<div class="location-cta-wrap px-4 mt-3 reveal-card">
+		{isExternalMap ? (
+			<MagicButton
+				href={eventConfig.venue.mapsUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				image={btnMapsImg}
+				width={720}
+				loading="lazy"
+				class="location-maps-magic"
+			>
+				<span class="location-maps-content">
+					<span>Ver en Google Maps</span>
+					<span class="sr-only"> (se abre en una nueva pestaña)</span>
+				</span>
+			</MagicButton>
+		) : (
+			<>
+				<MagicButton
+					type="button"
+					disabled={true}
+					sparkles={false}
+					image={btnMapsImg}
+					width={720}
+					loading="lazy"
+					class="location-maps-magic"
+				>
+					<span class="location-maps-content">
+						<MapPin
+							class="size-5 shrink-0"
+							stroke-width={2}
+							aria-hidden="true"
+						/>
+						<span>Google Maps próximamente</span>
+					</span>
+				</MagicButton>
+				<p class="location-maps-pending-note text-shadow-soft">
+					El enlace se activará al confirmar el salón.
+				</p>
+			</>
+		)}
 	</div>
 </section>

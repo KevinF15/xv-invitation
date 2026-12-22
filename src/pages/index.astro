@@ -9,6 +9,7 @@ import LocationScroll from "../sections/04-location/LocationScroll.astro";
 import PartyDetails from "../sections/05-party-details/PartyDetails.astro";
 import VipPassGallery from "../sections/06-vip-pass-gallery/VipPassGallery.astro";
 import SharedAlbum from "../sections/07-shared-album/SharedAlbum.astro";
+import { Sparkle } from "@lucide/astro";
 import { eventConfig } from "../config/event";
 ---
 
@@ -28,16 +29,14 @@ import { eventConfig } from "../config/event";
 		<footer class="closing-footer reveal-card">
 			<div class="closing-footer__divider" aria-hidden="true">
 				<span class="closing-footer__line"></span>
-				<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-					<path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-				</svg>
+				<Sparkle size={14} fill="currentColor" stroke-width={1.5} aria-hidden="true" />
 				<span class="closing-footer__line"></span>
 			</div>
 			<p class="closing-footer__title text-royal-gradient">
 				¡Te Esperamos!
 			</p>
 			<p class="closing-footer__signature text-shadow-soft">
-				Con cariño, {eventConfig.twins.shortPair}.
+				Con cariño,<br />{eventConfig.parents}.
 			</p>
 		</footer>
 	</div>

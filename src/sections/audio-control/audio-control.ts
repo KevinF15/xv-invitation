@@ -80,6 +80,14 @@ function initAudioControl() {
     }
   });
 
+  window.addEventListener("xv:story-restored", () => {
+    if (audioAvailable) {
+      pendingReveal = false;
+      updateUI(false);
+      revealControl();
+    }
+  });
+
   toggleBtn.addEventListener("click", () => {
     if (!audioAvailable) {
       disableControl();

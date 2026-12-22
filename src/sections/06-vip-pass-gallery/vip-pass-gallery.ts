@@ -1,3 +1,5 @@
+import { exportPassPdfBlob, canvasToPdfBlob, type VipPassData } from "./vip-pass-export";
+
 type Html2CanvasFn = (
   element: HTMLElement,
   options?: {
@@ -66,6 +68,7 @@ function initVipPass() {
   const defaultGuest = section.dataset.defaultGuest || "Invitado Especial";
   const defaultPasses = section.dataset.defaultPasses || "2";
   const defaultTable = section.dataset.defaultTable || "1";
+  const eventDate = section.dataset.eventDate || "13 de febrero de 2027";
   const whatsappPhone = section.dataset.whatsappPhone || "584127397934";
 
   const params = new URLSearchParams(window.location.search);
@@ -85,54 +88,93 @@ function initVipPass() {
   const passesWordLower = passesNumber === 1 ? "persona" : "personas";
 
   guestNameEl.textContent = guest;
-  guestsCountEl.textContent = `Válido para: ${passesNumber} ${passesWord}`;
-  tableNumberEl.textContent = `Mesa #${table}`;
 
-  const whatsappMessage = `¡Hola! Confirmo nuestra asistencia a los XV Años de Arianna y Arianny el 13 de febrero. Invitación a nombre de ${guest}, somos ${passesNumber} ${passesWordLower} (Mesa #${table}). ¡Ahí estaremos!`;
+  // Renderizado seguro sin innerHTML con el número destacado en Cinzel Decorative
+  guestsCountEl.textContent = "";
+  const countStrong = document.createElement("strong");
+  countStrong.className = "vip-pass-count-num";
+  countStrong.textContent = String(passesNumber);
+  guestsCountEl.append("Válido para ", countStrong, ` ${passesWord}`);
+
+  tableNumberEl.textContent = `MESA #${table.toUpperCase()}`;
+
+  const whatsappMessage = `¡Hola! Confirmo nuestra asistencia a los XV Años de Arianna y Arianny (${eventDate}). Invitación a nombre de ${guest}, somos ${passesNumber} ${passesWordLower} (Mesa #${table}). ¡Ahí estaremos!`;
   whatsappBtn.href = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(whatsappMessage)}`;
+
+  const textureUrl = passElement?.dataset.passTexture;
+  const passData: VipPassData | null = textureUrl
+    ? { guest, passesNumber, table, textureUrl, eventDate }
+    : null;
 
   if (downloadBtn && passElement) {
     downloadBtn.addEventListener("click", async () => {
       downloadBtn.disabled = true;
-      if (downloadLabel) downloadLabel.textContent = "Generando pase...";
-      if (downloadFeedback) downloadFeedback.classList.add("hidden");
+      downloadBtn.setAttribute("aria-busy", "true");
+      if (downloadLabel) downloadLabel.textContent = "Generando PDF...";
+      if (downloadFeedback) {
+        downloadFeedback.textContent = "";
+        downloadFeedback.classList.remove("is-success", "is-error");
+        downloadFeedback.setAttribute("role", "status");
+      }
 
+      let objectUrl: string | null = null;
       try {
-        const passImg = passElement.querySelector("img");
-        if (passImg && !passImg.complete) {
-          await passImg.decode().catch(() => undefined);
+        // Exportación directa a PDF 1.4 de alta resolución (sin librerías externas ni CDN)
+        let pdfBlob = passData ? await exportPassPdfBlob(passData) : null;
+
+        if (!pdfBlob) {
+          const passImg = passElement.querySelector("img");
+          if (passImg && !passImg.complete) {
+            await passImg.decode().catch(() => undefined);
+          }
+
+          const [html2canvas] = await Promise.all([
+            loadHtml2Canvas(),
+            document.fonts?.ready ?? Promise.resolve(),
+          ]);
+
+          const canvas = await html2canvas(passElement, {
+            scale: 3,
+            backgroundColor: null,
+            useCORS: true,
+            logging: false,
+          });
+          pdfBlob = await canvasToPdfBlob(canvas);
         }
 
-        const [html2canvas] = await Promise.all([
-          loadHtml2Canvas(),
-          document.fonts?.ready ?? Promise.resolve(),
-        ]);
+        if (!pdfBlob) {
+          throw new Error("Could not generate PDF blob");
+        }
 
-        const canvas = await html2canvas(passElement, {
-          scale: 3,
-          backgroundColor: null,
-          useCORS: true,
-          logging: false,
-        });
-
+        objectUrl = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
-        link.download = "Pase_XV_Arianna_Arianny.png";
-        link.href = canvas.toDataURL("image/png");
+        link.download = "Pase_XV_Arianna_Arianny.pdf";
+        link.href = objectUrl;
         link.click();
 
+        const urlToRevoke = objectUrl;
+        window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), 15000);
+
         if (downloadFeedback) {
-          downloadFeedback.textContent = "¡Tu pase real se descargó correctamente!";
-          downloadFeedback.classList.remove("hidden");
+          downloadFeedback.setAttribute("role", "status");
+          downloadFeedback.classList.remove("is-error");
+          downloadFeedback.classList.add("is-success");
+          downloadFeedback.textContent =
+            "¡Pase PDF generado! Revisa tus Descargas o archivos (si usas WhatsApp, también puedes tomar captura).";
         }
       } catch {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
         if (downloadFeedback) {
+          downloadFeedback.setAttribute("role", "alert");
+          downloadFeedback.classList.remove("is-success");
+          downloadFeedback.classList.add("is-error");
           downloadFeedback.textContent =
-            "No pudimos generar la imagen automáticamente. Puedes tomar una captura de pantalla de tu pase.";
-          downloadFeedback.classList.remove("hidden");
+            "No pudimos generar el PDF automáticamente. Puedes tomar una captura de pantalla de tu pase.";
         }
       } finally {
         downloadBtn.disabled = false;
-        if (downloadLabel) downloadLabel.textContent = "Descargar Pase";
+        downloadBtn.removeAttribute("aria-busy");
+        if (downloadLabel) downloadLabel.textContent = "Descargar Pase PDF";
       }
     });
   }

@@ -12,6 +12,7 @@ export interface MagicBook3DOptions {
   textures: BookTextureUrls;
   onProgress?: (fraction: number) => void;
   onContextLost?: () => void;
+  onContextRestored?: () => void;
 }
 
 const COVER_W = 2.04;
@@ -156,6 +157,7 @@ interface ScrollPageState extends DoubleSidedCurlSheet {
 export class MagicBook3D {
   private readonly canvas: HTMLCanvasElement;
   private readonly onContextLost?: () => void;
+  private readonly onContextRestored?: () => void;
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
@@ -184,7 +186,9 @@ export class MagicBook3D {
   private readonly particleTexture: THREE.CanvasTexture;
 
   private mode: BookSceneMode = "idle";
-  private paused = false;
+  private externalPaused = false;
+  private tabHidden = typeof document !== "undefined" ? document.hidden : false;
+  private contextLost = false;
   private disposed = false;
   private rafId = 0;
   private clockStart = 0;
@@ -219,7 +223,9 @@ export class MagicBook3D {
   private readonly boundResize: () => void;
   private readonly boundPointerMove: (event: PointerEvent) => void;
   private readonly boundPointerLeave: () => void;
+  private readonly boundVisibilityChange: () => void;
   private readonly boundContextLost: (event: Event) => void;
+  private readonly boundContextRestored: () => void;
 
   private constructor(
     canvas: HTMLCanvasElement,
@@ -233,6 +239,7 @@ export class MagicBook3D {
     this.bundle = bundle;
     this.envRT = envRT;
     this.onContextLost = options.onContextLost;
+    this.onContextRestored = options.onContextRestored;
 
     this.scene = new THREE.Scene();
     this.scene.environment = envRT.texture;
@@ -338,9 +345,10 @@ export class MagicBook3D {
     backCoverMesh.position.set(COVER_W / 2, 0, -(HALF_THICK + COVER_THICK / 2));
     this.bookAssembly.add(backCoverMesh);
 
-    // 2. Bloque de hojas derecho (fijo)
+    // 2. Bloque de hojas derecho (fijo, retraído bajo la curva del lomo para no cortar el texto)
     const innerBlockW = PAGE_W - BLOCK_SPINE_INSET;
-    const rightBlockGeo = new THREE.BoxGeometry(innerBlockW, PAGE_H, HALF_THICK);
+    const blockDepth = HALF_THICK - 0.024;
+    const rightBlockGeo = new THREE.BoxGeometry(innerBlockW, PAGE_H, blockDepth);
     const rightBlockMesh = new THREE.Mesh(rightBlockGeo, [
       pageEdgesMat,
       innerSpineShadowMat,
@@ -349,7 +357,7 @@ export class MagicBook3D {
       blankPageMat,
       blankPageMat,
     ]);
-    rightBlockMesh.position.set(BLOCK_SPINE_INSET + innerBlockW / 2, 0, -HALF_THICK / 2);
+    rightBlockMesh.position.set(BLOCK_SPINE_INSET + innerBlockW / 2, 0, -(HALF_THICK + 0.024) / 2);
     this.bookAssembly.add(rightBlockMesh);
 
     // Página ilustrada derecha final (Alicia + Invitación de los Padres)
@@ -365,7 +373,7 @@ export class MagicBook3D {
     this.bookAssembly.add(rightPageMesh);
 
     // 3. Pivote de bloque izquierdo (su cara +Z usa rightPageDecor al abrirse la tapa)
-    const leftBlockGeo = new THREE.BoxGeometry(innerBlockW, PAGE_H, HALF_THICK);
+    const leftBlockGeo = new THREE.BoxGeometry(innerBlockW, PAGE_H, blockDepth);
     const leftBlockMesh = new THREE.Mesh(leftBlockGeo, [
       pageEdgesMat,
       innerSpineShadowMat,
@@ -374,7 +382,7 @@ export class MagicBook3D {
       rightPageDecorMat,
       blankPageMat,
     ]);
-    leftBlockMesh.position.set(BLOCK_SPINE_INSET + innerBlockW / 2, 0, HALF_THICK / 2);
+    leftBlockMesh.position.set(BLOCK_SPINE_INSET + innerBlockW / 2, 0, (HALF_THICK + 0.024) / 2);
     this.leftBlockPivot.add(leftBlockMesh);
 
     // Página ilustrada izquierda base (Rapunzel floral limpia)
@@ -571,16 +579,27 @@ export class MagicBook3D {
       this.targetPointerX = 0;
       this.targetPointerY = 0;
     };
+    this.boundVisibilityChange = () => {
+      this.tabHidden = document.hidden;
+      this.syncLoopState();
+    };
     this.boundContextLost = (event) => {
       event.preventDefault();
+      this.contextLost = true;
       this.stopLoop();
       this.onContextLost?.();
+    };
+    this.boundContextRestored = () => {
+      this.contextLost = false;
+      this.onContextRestored?.();
     };
 
     window.addEventListener("resize", this.boundResize, { passive: true });
     window.addEventListener("pointermove", this.boundPointerMove, { passive: true });
     window.addEventListener("pointerleave", this.boundPointerLeave, { passive: true });
+    document.addEventListener("visibilitychange", this.boundVisibilityChange);
     this.canvas.addEventListener("webglcontextlost", this.boundContextLost, false);
+    this.canvas.addEventListener("webglcontextrestored", this.boundContextRestored, false);
 
     this.resize();
     this.camera.position.set(0, 0, this.getIdleCameraZ());
@@ -588,7 +607,7 @@ export class MagicBook3D {
 
     this.clockStart = performance.now();
     this.lastFrameTime = this.clockStart;
-    this.startLoop();
+    this.syncLoopState();
   }
 
   static async create(options: MagicBook3DOptions): Promise<MagicBook3D> {
@@ -665,23 +684,49 @@ export class MagicBook3D {
     }
   }
 
+  private isEffectivelyPaused(): boolean {
+    return this.externalPaused || this.tabHidden || this.contextLost;
+  }
+
+  private syncLoopState(): void {
+    if (this.disposed || this.isEffectivelyPaused()) {
+      this.stopLoop();
+      return;
+    }
+    this.lastFrameTime = performance.now();
+    this.startLoop();
+  }
+
   public setScrollProgress(progress: number, immediate = false): void {
     this.targetScrollProgress = clamp01(progress);
     if (immediate) {
       this.currentScrollProgress = this.targetScrollProgress;
-    } else if (this.mode === "reading" && !this.paused) {
+    } else if (this.mode === "reading" && !this.isEffectivelyPaused()) {
       this.currentScrollProgress = lerp(this.currentScrollProgress, this.targetScrollProgress, 0.35);
     }
   }
 
   public setPaused(paused: boolean): void {
-    if (this.disposed || this.paused === paused) return;
-    this.paused = paused;
-    if (paused) {
-      this.stopLoop();
-    } else {
-      this.lastFrameTime = performance.now();
-      this.startLoop();
+    if (this.disposed || this.externalPaused === paused) return;
+    this.externalPaused = paused;
+    this.syncLoopState();
+  }
+
+  public snapToReading(progress: number): void {
+    const clamped = clamp01(progress);
+    this.mode = "reading";
+    this.targetScrollProgress = clamped;
+    this.currentScrollProgress = clamped;
+    for (const page of this.openingPages) {
+      page.group.visible = false;
+    }
+    this.updateSpineGeometry(1);
+    this.leftPageInkMesh.material.opacity = 1;
+    this.inkRevealActive = false;
+    const elapsed = (performance.now() - this.clockStart) / 1000;
+    this.applyReadingPose(clamped, elapsed);
+    if (!this.contextLost) {
+      this.renderer.render(this.scene, this.camera);
     }
   }
 
@@ -691,7 +736,7 @@ export class MagicBook3D {
     }
     this.inkRevealActive = true;
     this.inkRevealStart = performance.now();
-    if (this.paused) {
+    if (this.externalPaused) {
       this.setPaused(false);
     }
     return new Promise<void>((resolve) => {
@@ -721,7 +766,7 @@ export class MagicBook3D {
 
     this.mode = "leveling";
     this.stageStartTime = performance.now();
-    if (this.paused) {
+    if (this.externalPaused) {
       this.setPaused(false);
     }
 
@@ -738,7 +783,9 @@ export class MagicBook3D {
     window.removeEventListener("resize", this.boundResize);
     window.removeEventListener("pointermove", this.boundPointerMove);
     window.removeEventListener("pointerleave", this.boundPointerLeave);
+    document.removeEventListener("visibilitychange", this.boundVisibilityChange);
     this.canvas.removeEventListener("webglcontextlost", this.boundContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.boundContextRestored);
 
     this.scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
@@ -1023,7 +1070,7 @@ export class MagicBook3D {
   private startLoop(): void {
     if (this.rafId || this.disposed) return;
     const tick = (now: number) => {
-      if (this.disposed || this.paused) {
+      if (this.disposed || this.isEffectivelyPaused()) {
         this.rafId = 0;
         return;
       }

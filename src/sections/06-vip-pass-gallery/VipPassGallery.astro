@@ -1,80 +1,128 @@
 ---
-import { Image } from "astro:assets";
-import boletoPase from "../../assets/10_boleto_pase.webp";
+import { getImage } from "astro:assets";
+import { MessageCircle, Download } from "@lucide/astro";
+import boletoPase from "../../assets/06_vip_pass_ticket.webp";
+import btnWhatsappImg from "../../assets/button/button_06_whatsapp.png";
 import { eventConfig } from "../../config/event";
 import SectionHeader from "../../components/SectionHeader.astro";
+import MagicButton from "../../components/MagicButton.astro";
 import "./vip-pass-gallery.css";
+
+const optimizedPass = await getImage({
+	src: boletoPase,
+	width: 1400,
+	format: "webp",
+	quality: 92,
+});
+
+const defaultPassesWord =
+	eventConfig.defaults.passes === 1 ? "Persona" : "Personas";
 ---
 
 <section
 	id="seccion-pase"
-	class="vip-section px-4 py-10"
+	class="vip-section py-10"
 	aria-labelledby="seccion-pase-heading"
 	data-default-guest={eventConfig.defaults.guest}
 	data-default-passes={String(eventConfig.defaults.passes)}
 	data-default-table={eventConfig.defaults.table}
+	data-event-date={eventConfig.dates.displayDate}
 	data-whatsapp-phone={eventConfig.whatsapp.phone}
 >
-	<SectionHeader id="seccion-pase-heading" title="Tu Pase Real" />
+	<div class="px-4">
+		<SectionHeader id="seccion-pase-heading" title="Tu Pase Real" />
+	</div>
 
 	<div class="reveal-card">
-		<div id="pase-descargable" class="vip-pass-card">
-			<Image
-				src={boletoPase}
-				width={900}
-				format="webp"
-				quality={90}
-				loading="lazy"
-				decoding="async"
-				alt="Pase Real de Acceso a los XV Años de Arianna y Arianny"
-				class="vip-pass-bg"
-			/>
+		<div class="vip-pass-stage">
+			<div
+				id="pase-descargable"
+				class="vip-pass-card"
+				data-pass-texture={optimizedPass.src}
+			>
+				<img
+					src={optimizedPass.src}
+					width={optimizedPass.attributes.width}
+					height={optimizedPass.attributes.height}
+					loading="lazy"
+					decoding="async"
+					alt="Pase Real de Acceso a los XV Años de Arianna y Arianny"
+					class="vip-pass-bg"
+				/>
 
-			<div class="vip-pass-overlay">
-				<span class="vip-pass-kicker">PASE REAL DE ACCESO</span>
-				<p id="pass-guest-name" class="vip-pass-guest">
-					{eventConfig.defaults.guest}
-				</p>
-				<div class="vip-pass-meta">
-					<span id="pass-guests-count" class="vip-pass-pill">
-						Válido para: {eventConfig.defaults.passes} Personas
-					</span>
-					<span id="pass-table-number" class="vip-pass-pill vip-pass-table">
-						Mesa #{eventConfig.defaults.table}
-					</span>
+				<div class="vip-pass-overlay">
+					<span class="vip-pass-kicker">PASE REAL DE ACCESO</span>
+					<p id="pass-guest-name" class="vip-pass-guest">
+						{eventConfig.defaults.guest}
+					</p>
+					<div class="vip-pass-meta">
+						<span id="pass-guests-count" class="vip-pass-detail">
+							Válido para{" "}
+							<strong class="vip-pass-count-num">
+								{eventConfig.defaults.passes}
+							</strong>{" "}
+							{defaultPassesWord}
+						</span>
+						<span id="pass-table-number" class="vip-pass-table">
+							MESA #{eventConfig.defaults.table.toUpperCase()}
+						</span>
+					</div>
 				</div>
 			</div>
+
+			<p class="vip-pass-door-note text-shadow-soft">
+				Presenta este pase en la entrada
+			</p>
 		</div>
 
-		<p class="vip-rsvp-deadline text-shadow-soft">
-			Confirma tu asistencia antes del <strong>{eventConfig.dates.rsvpDeadline}</strong>.
-		</p>
+		<div class="px-4">
+			<div class="vip-rsvp-deadline-wrap">
+				<p class="vip-rsvp-deadline">
+					Confirma tu asistencia antes del{" "}
+					<strong>{eventConfig.dates.rsvpDeadline}</strong>.
+				</p>
+			</div>
 
-		<!-- Botones de Acción -->
-		<div class="mt-4 flex flex-col gap-3">
-			<a
-				id="btn-whatsapp"
-				href={`https://wa.me/${eventConfig.whatsapp.phone}`}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="vip-btn-whatsapp"
-			>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5 shrink-0" aria-hidden="true">
-					<path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375a9.923 9.923 0 0 0 4.75 1.219c5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2Zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125a17.28 17.28 0 0 1-1.719-.641c-3.016-1.312-4.984-4.375-5.141-4.578-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375s.406 0 .578.016c.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438Z" />
-				</svg>
-				<span>Confirmar por WhatsApp</span>
-			</a>
+			<div class="vip-actions-stack mt-4">
+				<MagicButton
+					id="btn-whatsapp"
+					href={`https://wa.me/${eventConfig.whatsapp.phone}`}
+					target="_blank"
+					rel="noopener noreferrer"
+					image={btnWhatsappImg}
+					loading="lazy"
+					class="vip-magic-btn"
+				>
+					<span class="vip-magic-btn-content">
+						<span>Confirmar por WhatsApp</span>
+						<span class="sr-only">
+							{" "}
+							(se abre en una nueva pestaña)
+						</span>
+					</span>
+				</MagicButton>
 
-			<button id="btn-download-pass" type="button" class="vip-btn-download">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true">
-					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-					<polyline points="7 10 12 15 17 10" />
-					<line x1="12" x2="12" y1="15" y2="3" />
-				</svg>
-				<span id="download-btn-label">Descargar Pase</span>
-			</button>
+				<button
+					id="btn-download-pass"
+					type="button"
+					class="vip-btn-download-glass"
+				>
+					<Download
+						class="vip-btn-download-icon size-5 shrink-0"
+						stroke-width={2}
+						aria-hidden="true"
+					/>
+					<span id="download-btn-label">Descargar pase</span>
+				</button>
 
-			<p id="download-feedback" class="hidden text-center font-serif text-sm text-alice-sky text-shadow-soft" role="status"></p>
+				<p
+					id="download-feedback"
+					class="vip-download-feedback text-shadow-soft"
+					role="status"
+					aria-live="polite"
+					aria-atomic="true"
+				></p>
+			</div>
 		</div>
 	</div>
 </section>
