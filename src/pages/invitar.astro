@@ -1,0 +1,445 @@
+---
+import {
+	Lock,
+	Eye,
+	EyeOff,
+	Minus,
+	Plus,
+	ChevronDown,
+	Link2,
+	Copy,
+	Check,
+	ExternalLink,
+	RotateCcw,
+	ArrowLeft,
+	X,
+} from "@lucide/astro";
+import { eventConfig } from "../config/event";
+import { hashInvitePin } from "../utils/pin-hash";
+import "../styles/global.css";
+import "../sections/invite-generator/invite-generator.css";
+
+const rawPin = (
+	import.meta.env.INVITE_PIN ||
+	import.meta.env.PUBLIC_INVITE_PIN ||
+	eventConfig.inviteGenerator.defaultPinFallback
+).trim();
+const pinHash = await hashInvitePin(rawPin);
+const isNumericPin = /^\d+$/.test(rawPin);
+const pinLength = rawPin.length;
+const useOtpMode = isNumericPin && pinLength >= 4 && pinLength <= 6;
+const otpSlots = useOtpMode ? Array.from({ length: pinLength }, (_, i) => i) : [];
+
+const tables = Array.from(
+	{ length: eventConfig.inviteGenerator.tableCount },
+	(_, index) => String(index + 1)
+);
+
+const initialPasses = Math.min(
+	eventConfig.inviteGenerator.maxPasses,
+	Math.max(eventConfig.inviteGenerator.minPasses, eventConfig.defaults.passes)
+);
+const initialPassesWord = initialPasses === 1 ? "persona" : "personas";
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+		/>
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="theme-color" content="#2D1446" />
+		<title>Crear Invitación — {eventConfig.twins.shortPair}</title>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<script is:inline define:vars={{ pinHash }}>
+			try {
+				if (pinHash && window.localStorage.getItem("xv_invitar_auth_v1") === pinHash) {
+					document.documentElement.classList.add("invitar-unlocked");
+				}
+			} catch {}
+		</script>
+	</head>
+	<body class="invite-body">
+		<main
+			id="invite-generator-root"
+			class="invite-root"
+			data-pin-hash={pinHash}
+			data-pin-mode={useOtpMode ? "otp" : "password"}
+			data-pin-length={useOtpMode ? String(pinLength) : ""}
+			data-min-passes={String(eventConfig.inviteGenerator.minPasses)}
+			data-max-passes={String(eventConfig.inviteGenerator.maxPasses)}
+			data-default-passes={String(eventConfig.defaults.passes)}
+			data-default-table={eventConfig.defaults.table}
+			data-event-date={eventConfig.dates.displayDate}
+			data-rsvp-deadline={eventConfig.dates.rsvpDeadline.replace(/\s+de\s+\d{4}$/, "")}
+		>
+			<h1 class="sr-only">Crear Invitación — {eventConfig.twins.shortPair}</h1>
+
+			<!-- Vista 1: Acceso protegido ultra-minimalista -->
+			<section id="pin-gate" class="invite-gate" aria-labelledby="pin-gate-title">
+				<div class="invite-gate__stack">
+					<div class="royal-glass-card invite-card invite-card--gate">
+						<div class="invite-gate__icon-wrap" aria-hidden="true">
+							<Lock size={21} stroke-width={1.9} />
+						</div>
+						<h2 id="pin-gate-title" class="invite-title">Acceso Anfitriones</h2>
+						<p class="invite-subtitle">
+							XV Años · {eventConfig.twins.shortPair}
+						</p>
+
+						<form id="pin-form" class="invite-form invite-form--gate" novalidate>
+							{useOtpMode ? (
+								<div class="invite-field invite-field--center">
+									<label for="pin-input" class="invite-label invite-label--center">
+										PIN de {pinLength} dígitos
+									</label>
+									<div id="pin-otp" class="invite-otp">
+										<div class="invite-otp__slots" aria-hidden="true">
+											{otpSlots.map((slotIndex) => (
+												<span
+													class="invite-otp__slot is-empty"
+													data-otp-slot={slotIndex}
+												></span>
+											))}
+										</div>
+										<input
+											id="pin-input"
+											name="pin"
+											type="text"
+											inputmode="numeric"
+											pattern="[0-9]*"
+											maxlength={pinLength}
+											autocomplete="one-time-code"
+											enterkeyhint="go"
+											spellcheck="false"
+											autocapitalize="off"
+											class="invite-otp__input"
+											required
+										/>
+									</div>
+									<p id="pin-error" class="invite-error" role="alert" aria-atomic="true"></p>
+								</div>
+							) : (
+								<div class="invite-field">
+									<label for="pin-input" class="invite-label">Clave de acceso</label>
+									<div class="invite-input-wrap">
+										<input
+											id="pin-input"
+											name="pin"
+											type="password"
+											autocomplete="off"
+											enterkeyhint="go"
+											class="invite-input invite-input--with-toggle"
+											placeholder="Escribe tu clave"
+											required
+										/>
+										<button
+											id="pin-toggle-vis"
+											type="button"
+											class="invite-toggle-vis"
+											aria-label="Mostrar clave"
+											aria-pressed="false"
+											aria-controls="pin-input"
+										>
+											<span id="pin-eye-show" aria-hidden="true">
+												<Eye size={19} stroke-width={1.85} />
+											</span>
+											<span id="pin-eye-hide" hidden aria-hidden="true">
+												<EyeOff size={19} stroke-width={1.85} />
+											</span>
+										</button>
+									</div>
+									<p id="pin-error" class="invite-error" role="alert" aria-atomic="true"></p>
+								</div>
+							)}
+
+							<button
+								id="btn-pin-submit"
+								type="submit"
+								class="invite-btn invite-btn--primary"
+							>
+								Entrar
+							</button>
+
+							<p class="invite-gate__session-note">
+								El acceso se guarda en este dispositivo hasta pulsar Bloquear.
+							</p>
+						</form>
+					</div>
+
+					<a href="/" class="invite-gate__back">
+						<ArrowLeft size={16} stroke-width={2} aria-hidden="true" />
+						<span>Volver a la invitación</span>
+					</a>
+				</div>
+			</section>
+
+			<!-- Vista 2: Generador de enlaces -->
+			<div id="generator-app" class="invite-app" hidden>
+				<header class="invite-topbar">
+					<div class="invite-topbar__meta">
+						<h2 class="invite-title invite-title--app">Crear Invitación</h2>
+						<p class="invite-subtitle invite-subtitle--app">
+							XV Años · {eventConfig.twins.shortPair}
+						</p>
+					</div>
+					<button
+						id="btn-lock-app"
+						type="button"
+						class="invite-lock-btn"
+						aria-label="Bloquear generador"
+					>
+						<Lock size={15} stroke-width={2} aria-hidden="true" />
+						<span>Bloquear</span>
+					</button>
+				</header>
+
+				<section
+					id="form-card"
+					class="royal-glass-card invite-card"
+					aria-label="Datos de la invitación"
+				>
+					<form id="invite-form" class="invite-form" novalidate>
+						<div class="invite-field">
+							<label for="guest-name" class="invite-label">
+								Nombre del invitado
+							</label>
+							<div class="invite-input-wrap">
+								<input
+									id="guest-name"
+									name="guest"
+									type="text"
+									maxlength="60"
+									autocomplete="off"
+									autocapitalize="words"
+									enterkeyhint="done"
+									class="invite-input invite-input--with-clear"
+									placeholder="Ej. Familia Pérez o María González"
+									aria-describedby="guest-name-hint"
+									required
+								/>
+								<button
+									id="btn-clear-guest"
+									type="button"
+									class="invite-clear-btn"
+									aria-label="Borrar nombre"
+									hidden
+								>
+									<X size={16} stroke-width={2.1} aria-hidden="true" />
+								</button>
+							</div>
+							<div class="invite-hint-row">
+								<p id="guest-name-hint" class="invite-hint">
+									Aparecerá así en el Pase Real y en el mensaje.
+								</p>
+								<span
+									id="guest-name-count"
+									class="invite-char-count"
+									aria-live="off"
+									hidden
+								></span>
+							</div>
+							<p id="guest-name-error" class="invite-error" role="alert" aria-atomic="true"></p>
+						</div>
+
+						<div class="invite-field">
+							<span id="passes-label" class="invite-label">
+								Número de personas
+							</span>
+							<div
+								class="invite-stepper"
+								role="group"
+								aria-labelledby="passes-label"
+							>
+								<button
+									id="btn-passes-dec"
+									type="button"
+									class="invite-stepper__btn"
+									aria-label="Restar una persona"
+									aria-controls="passes-value"
+								>
+									<Minus size={18} stroke-width={2.2} aria-hidden="true" />
+								</button>
+								<span
+									id="passes-value"
+									class="invite-stepper__value"
+									aria-live="polite"
+									aria-atomic="true"
+								>
+									{initialPasses} {initialPassesWord}
+								</span>
+								<button
+									id="btn-passes-inc"
+									type="button"
+									class="invite-stepper__btn"
+									aria-label="Sumar una persona"
+									aria-controls="passes-value"
+								>
+									<Plus size={18} stroke-width={2.2} aria-hidden="true" />
+								</button>
+							</div>
+						</div>
+
+						<div class="invite-field">
+							<label for="guest-table" class="invite-label">
+								Número de mesa
+							</label>
+							<div class="invite-select-wrap">
+								<select id="guest-table" name="table" class="invite-select">
+									{
+										tables.map((tableNum) => (
+											<option
+												value={tableNum}
+												selected={tableNum === eventConfig.defaults.table}
+											>
+												Mesa {tableNum}
+											</option>
+										))
+									}
+								</select>
+								<ChevronDown
+									size={20}
+									stroke-width={2}
+									class="invite-select-chevron"
+									aria-hidden="true"
+								/>
+							</div>
+						</div>
+
+						<button type="submit" class="invite-btn invite-btn--primary">
+							<Link2 size={18} stroke-width={2.1} aria-hidden="true" />
+							<span>Generar invitación</span>
+						</button>
+					</form>
+				</section>
+
+				<section
+					id="result-card"
+					class="royal-glass-card invite-card invite-result"
+					aria-labelledby="result-card-title"
+					hidden
+				>
+					<div class="invite-result__header">
+						<h2 id="result-card-title" class="invite-result__title" tabindex="-1">
+							Invitación lista
+						</h2>
+						<button id="btn-edit-invite" type="button" class="invite-edit-btn">
+							<ArrowLeft size={15} stroke-width={2} aria-hidden="true" />
+							<span>Editar</span>
+						</button>
+					</div>
+
+					<div class="invite-summary">
+						<p id="result-guest-summary" class="invite-summary__guest"></p>
+						<p id="result-meta-summary" class="invite-summary__meta"></p>
+					</div>
+
+					<div class="invite-message-block">
+						<span id="message-preview-label" class="invite-label">
+							Mensaje para WhatsApp
+						</span>
+						<div id="whatsapp-message-wrap" class="invite-message-wrap">
+							<div
+								id="whatsapp-message-preview"
+								class="invite-message-preview"
+								role="region"
+								aria-labelledby="message-preview-label"
+								tabindex="0"
+							></div>
+						</div>
+					</div>
+
+					<button
+						id="btn-copy-message"
+						type="button"
+						class="invite-btn invite-btn--primary invite-btn--copy-message"
+					>
+						<span id="copy-msg-icon-default" aria-hidden="true">
+							<Copy size={18} stroke-width={2.1} />
+						</span>
+						<span id="copy-msg-icon-done" hidden aria-hidden="true">
+							<Check size={18} stroke-width={2.4} />
+						</span>
+						<span id="copy-msg-label">Copiar mensaje</span>
+					</button>
+
+					<div class="invite-link-block">
+						<label for="short-url-output" class="invite-label invite-label--compact">
+							Solo enlace corto
+						</label>
+						<div class="invite-link-pill">
+							<input
+								id="short-url-output"
+								type="text"
+								readonly
+								class="invite-link-pill__input"
+							/>
+							<button
+								id="btn-copy-link"
+								type="button"
+								class="invite-link-pill__btn"
+								aria-label="Copiar solo enlace corto"
+							>
+								<span id="copy-link-icon-default" aria-hidden="true">
+									<Copy size={15} stroke-width={2.1} />
+								</span>
+								<span id="copy-link-icon-done" hidden aria-hidden="true">
+									<Check size={15} stroke-width={2.4} />
+								</span>
+								<span id="copy-link-label">Copiar</span>
+							</button>
+						</div>
+					</div>
+
+					<div class="invite-actions-secondary">
+						<a
+							id="btn-preview-link"
+							href="/"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="invite-btn invite-btn--secondary"
+						>
+							<ExternalLink size={16} stroke-width={2} aria-hidden="true" />
+							<span>Probar invitación</span>
+							<span class="sr-only"> (se abre en una nueva pestaña)</span>
+						</a>
+
+						<button
+							id="btn-reset-form"
+							type="button"
+							class="invite-btn invite-btn--secondary"
+						>
+							<RotateCcw size={16} stroke-width={2} aria-hidden="true" />
+							<span>Nuevo invitado</span>
+						</button>
+					</div>
+
+					<p
+						id="copy-status-sr"
+						class="sr-only"
+						role="status"
+						aria-live="polite"
+						aria-atomic="true"
+					></p>
+					<p id="copy-error" class="invite-error" role="alert" aria-atomic="true"></p>
+				</section>
+			</div>
+		</main>
+
+		<script>
+			import "../sections/invite-generator/invite-generator.ts";
+		</script>
+	</body>
+</html>

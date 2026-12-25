@@ -1,0 +1,10 @@
+¡Hola *{{invitado}}*! ✨
+Con mucha ilusión {{invitamos}} a celebrar los XV Años de *Arianna y Arianny* (*{{fecha}}*) 👑
+
+Hemos reservado *{{pases}} {{palabraPases}}* {{paraQuien}} en la *Mesa #{{mesa}}*.
+📌 *Nota:* {{notaPases}}
+
+{{abrirInvitacion}} invitación personalizada para descubrir la historia, el lugar, los horarios, el código de vestimenta y confirmar {{suTu}} asistencia antes del *{{fechaLimite}}*:
+{{enlace}}
+
+{{esperamos}} para vivir juntos esta noche mágica!

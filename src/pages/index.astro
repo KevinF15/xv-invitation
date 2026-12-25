@@ -43,6 +43,9 @@ import { eventConfig } from "../config/event";
 
 	<script>
 		import { animate, inView } from "motion";
+		import { expandShortInviteUrl } from "../utils/invite-link";
+
+		expandShortInviteUrl();
 
 		function initRevealAnimations() {
 			const cards = document.querySelectorAll<HTMLElement>(".reveal-card");

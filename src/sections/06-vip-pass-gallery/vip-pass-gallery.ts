@@ -1,4 +1,5 @@
 import { exportPassPdfBlob, canvasToPdfBlob, type VipPassData } from "./vip-pass-export";
+import { expandShortInviteUrl } from "../../utils/invite-link";
 
 type Html2CanvasFn = (
   element: HTMLElement,
@@ -51,6 +52,8 @@ function loadHtml2Canvas(): Promise<Html2CanvasFn> {
 }
 
 function initVipPass() {
+  expandShortInviteUrl();
+
   const section = document.getElementById("seccion-pase");
   const guestNameEl = document.getElementById("pass-guest-name");
   const guestsCountEl = document.getElementById("pass-guests-count");

@@ -36,4 +36,10 @@ export const eventConfig = {
     passes: 2,
     table: "1",
   },
+  inviteGenerator: {
+    minPasses: 1,
+    maxPasses: 10,
+    tableCount: 15,
+    defaultPinFallback: "2027",
+  },
 } as const;
