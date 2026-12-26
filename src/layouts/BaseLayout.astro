@@ -1,0 +1,50 @@
+---
+interface Props {
+	title: string;
+	description?: string;
+	robots?: string;
+	includeGeneratorMeta?: boolean;
+	includeOpenGraph?: boolean;
+	bodyClass?: string;
+}
+
+const {
+	title,
+	description,
+	robots,
+	includeGeneratorMeta = false,
+	includeOpenGraph = false,
+	bodyClass,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+		/>
+		{includeGeneratorMeta && <meta name="generator" content={Astro.generator} />}
+		{robots && <meta name="robots" content={robots} />}
+		<meta name="theme-color" content="#2D1446" />
+		<title>{title}</title>
+		{description && <meta name="description" content={description} />}
+		{includeOpenGraph && (
+			<>
+				<meta property="og:title" content={title} />
+				{description && <meta property="og:description" content={description} />}
+				<meta property="og:type" content="website" />
+			</>
+		)}
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<slot name="head" />
+	</head>
+	<body class={bodyClass}>
+		<slot />
+	</body>
+</html>

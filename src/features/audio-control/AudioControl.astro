@@ -1,0 +1,32 @@
+---
+import { Music } from "@lucide/astro";
+import { eventConfig } from "@config/event";
+import "./styles/audio-control.css";
+---
+
+<div
+	id="audio-control-container"
+	class="audio-control-container is-hidden fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] px-3.5 flex justify-end pointer-events-none z-50"
+	aria-live="polite"
+>
+	<button
+		id="audio-toggle-btn"
+		type="button"
+		class="audio-toggle-btn pointer-events-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-[15px] py-[10px] rounded-full text-alice-pearl font-serif text-[0.9rem] font-bold tracking-[0.03em] cursor-pointer"
+		aria-label="Alternar música de fondo"
+		aria-pressed="false"
+	>
+		<span class="audio-icon" aria-hidden="true">
+			<Music class="size-3.5" stroke-width={1.8} aria-hidden="true" />
+		</span>
+		<span id="audio-status-label">Música: OFF</span>
+	</button>
+
+	<audio id="xv-bg-audio" loop preload="none">
+		<source src={eventConfig.audio.src} type="audio/mpeg" />
+	</audio>
+</div>
+
+<script>
+	import "./scripts/audio-control.ts";
+</script>

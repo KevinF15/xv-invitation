@@ -1,0 +1,49 @@
+---
+import { Download } from "@lucide/astro";
+import whatsappButtonImg from "@assets/button/button_06_whatsapp.png";
+import { eventConfig } from "@config/event";
+import MagicButton from "@shared/components/magic-button/MagicButton.astro";
+---
+
+<div class="px-4">
+	<div class="flex justify-center mt-3">
+		<p class="vip-rsvp-deadline inline-block px-4 py-1.5 rounded-full text-center font-serif font-semibold text-alice-pearl">
+			Confirma tu asistencia antes del{" "}
+			<strong class="text-rapunzel-gold not-italic font-bold">{eventConfig.rsvp.deadlineDisplay}</strong>.
+		</p>
+	</div>
+
+	<div class="flex flex-col items-center gap-3 mt-4">
+		<MagicButton
+			id="btn-whatsapp"
+			href={`https://wa.me/${eventConfig.rsvp.whatsappPhone}`}
+			target="_blank"
+			rel="noopener noreferrer"
+			image={whatsappButtonImg}
+			loading="lazy"
+			class="vip-magic-btn mx-auto"
+		>
+			<span class="inline-flex items-center justify-center gap-1">
+				<span>Confirmar por WhatsApp</span>
+				<span class="sr-only"> (se abre en una nueva pestaña)</span>
+			</span>
+		</MagicButton>
+
+		<button
+			id="btn-download-pass"
+			type="button"
+			class="vip-btn-download-glass w-full max-w-[276px] mx-auto min-h-[46px] px-5 py-[11px] rounded-full inline-flex items-center justify-center gap-[9px] text-alice-pearl font-serif font-bold text-[0.98rem] tracking-[0.02em] cursor-pointer"
+		>
+			<Download class="text-rapunzel-gold size-5 shrink-0" stroke-width={2} aria-hidden="true" />
+			<span id="download-btn-label">Descargar pase</span>
+		</button>
+
+		<p
+			id="download-feedback"
+			class="vip-download-feedback min-h-[1.25rem] w-full max-w-[340px] mt-0.5 text-center font-serif font-semibold text-[0.92rem] leading-[1.35] text-shadow-soft"
+			role="status"
+			aria-live="polite"
+			aria-atomic="true"
+		></p>
+	</div>
+</div>

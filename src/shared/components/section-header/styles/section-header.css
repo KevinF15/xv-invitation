@@ -1,0 +1,28 @@
+.section-header__title {
+  font-size: clamp(1.36rem, 5.6vw, 1.72rem);
+  text-wrap: balance;
+}
+
+.section-header__title:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.section-header__divider {
+  width: min(68%, 210px);
+}
+
+.section-header__line--gold {
+  background: linear-gradient(90deg, transparent, rgba(245, 199, 103, 0.72));
+}
+
+.section-header__line--sky {
+  background: linear-gradient(90deg, rgba(114, 221, 247, 0.72), transparent);
+}
+
+.section-header__star {
+  filter: drop-shadow(0 0 6px rgba(245, 199, 103, 0.55));
+}
+
+.section-header__subtitle {
+  font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+}

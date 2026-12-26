@@ -1,0 +1,66 @@
+---
+import { getImage } from "astro:assets";
+import continuousBackdropImg from "@assets/bg_continuous_backdrop.webp";
+import skyNightImg from "@assets/bg_sky_night.jpeg";
+import realmRapunzelImg from "@assets/bg_realm_rapunzel.jpeg";
+import realmAliceImg from "@assets/bg_realm_alice.jpeg";
+import propLanternImg from "@assets/bg_prop_lantern.png";
+import propAliceCardImg from "@assets/bg_prop_alice_card.png";
+
+const optimizedBackdrop = await getImage({
+	src: continuousBackdropImg,
+	width: 720,
+	format: "webp",
+	quality: 65,
+});
+
+const [optSky, optRapunzel, optAlice, optLantern, optCard] = await Promise.all([
+	getImage({ src: skyNightImg, width: 720, format: "webp", quality: 82 }),
+	getImage({ src: realmRapunzelImg, width: 720, format: "webp", quality: 82 }),
+	getImage({ src: realmAliceImg, width: 720, format: "webp", quality: 82 }),
+	getImage({ src: propLanternImg, width: 320, format: "webp", quality: 86 }),
+	getImage({ src: propAliceCardImg, width: 320, format: "webp", quality: 86 }),
+]);
+---
+
+<!-- Blurred outer desktop backdrop -->
+<div id="desktop-backdrop" class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-night-void" aria-hidden="true">
+	<img
+		id="desktop-backdrop-img"
+		class="w-full h-full object-cover"
+		src={optimizedBackdrop.src}
+		alt=""
+		loading="eager"
+		decoding="async"
+	/>
+</div>
+
+<!-- Fixed animated backdrop constrained to the mobile shell width -->
+<div
+	id="shell-video-bg"
+	class="shell-video-bg fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] overflow-hidden pointer-events-none z-0"
+	aria-hidden="true"
+>
+	<img
+		id="shell-bg-fallback"
+		class="shell-bg-fallback absolute -inset-[6%] w-[112%] h-[112%] object-cover object-center"
+		src={optimizedBackdrop.src}
+		alt=""
+		loading="eager"
+		decoding="async"
+	/>
+	<canvas
+		id="shell-bg-3d-canvas"
+		class="shell-bg-3d-canvas absolute inset-0 w-full h-full block pointer-events-none"
+		data-sky={optSky.src}
+		data-rapunzel={optRapunzel.src}
+		data-alice={optAlice.src}
+		data-lantern={optLantern.src}
+		data-card={optCard.src}
+	></canvas>
+	<div class="shell-video-bg__scrim absolute inset-0"></div>
+</div>
+
+<script>
+	import "./scripts/bg-3d-scene.ts";
+</script>

@@ -1,73 +1,21 @@
 ---
-import { Image } from "astro:assets";
-import { Sparkle } from "@lucide/astro";
-import libroCerrado from "../../assets/01_closed_book.webp";
-import escudoCentral from "../../assets/royal_crest.webp";
-import { eventConfig } from "../../config/event";
-import "./hero.css";
+import HeroClosedBook from "./components/HeroClosedBook.astro";
+import HeroOpenCue from "./components/HeroOpenCue.astro";
+import "./styles/hero.css";
 ---
 
-<section id="seccion-hero" class="hero-section">
-	<div id="hero-sparkle-burst" class="hero-sparkle-burst" aria-hidden="true"></div>
+<section
+	id="hero-section"
+	class="hero-section fixed inset-0 mx-auto w-full min-h-dvh h-dvh flex items-center justify-center px-3 py-4 bg-transparent overflow-hidden z-[25]"
+>
+	<div id="hero-sparkle-burst" class="hero-sparkle-burst absolute inset-0 pointer-events-none opacity-0 z-[30]" aria-hidden="true"></div>
 
-	<div id="hero-content" class="hero-content">
-		<div id="hero-book-trigger" class="hero-book-perspective" role="button" tabindex="0" aria-label="Abrir el libro de la invitación">
-			<div id="hero-book-card" class="hero-book-card hero-book-fallback">
-				<Image
-					id="hero-book-img"
-					src={libroCerrado}
-					width={900}
-					format="webp"
-					quality={90}
-					loading="eager"
-					decoding="sync"
-					alt="Libro cerrado de los XV Años de Arianna y Arianny"
-					class="hero-book-img"
-				/>
-
-				<p class="hero-book-title">XV AÑOS</p>
-
-				<div class="hero-crest-wrap">
-					<Image
-						src={escudoCentral}
-						width={360}
-						format="webp"
-						quality={90}
-						loading="eager"
-						decoding="sync"
-						alt="Escudo fusionado de Rapunzel y Alicia"
-						class="hero-crest-img"
-					/>
-				</div>
-
-				<p class="hero-book-names">{eventConfig.twins.shortPair}</p>
-			</div>
-		</div>
-
-		<button
-			id="hero-open-btn"
-			type="button"
-			class="hero-open-cue"
-		>
-			<Sparkle
-				size={12}
-				fill="currentColor"
-				stroke-width={1.5}
-				class="hero-open-cue__spark hero-open-cue__spark--left"
-				aria-hidden="true"
-			/>
-			<span class="hero-open-cue__text">Toca el libro para abrir la historia</span>
-			<Sparkle
-				size={12}
-				fill="currentColor"
-				stroke-width={1.5}
-				class="hero-open-cue__spark hero-open-cue__spark--right"
-				aria-hidden="true"
-			/>
-		</button>
+	<div id="hero-content" class="hero-content relative z-10 w-full h-full flex flex-col items-center justify-center">
+		<HeroClosedBook />
+		<HeroOpenCue />
 	</div>
 </section>
 
 <script>
-	import "./hero.ts";
+	import "./scripts/hero.ts";
 </script>

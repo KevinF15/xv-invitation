@@ -1,43 +1,58 @@
-# Astro Starter Kit: Minimal
+![Interactive 3D Digital Invitation](./docs/readme-cover.png)
 
-```sh
-pnpm create astro@latest -- --template minimal
-```
+# XV — Interactive Digital Invitation
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Interactive Astro web application for Quinceañera celebration, featuring a Three.js animated dual-realm backdrop, a 3D interactive storybook with curled page turns, live multi-phase countdown, personalized VIP pass PDF generator, and a PIN-protected host invite generator at `/invitar`.
 
-## 🚀 Project Structure
+## Tech Stack
 
-Inside of your Astro project, you'll see the following folders and files:
+- **Framework**: Astro 7 (static output)
+- **Styling**: Tailwind CSS v4 + modular CSS for animations, masks, and JS-driven states
+- **3D & Motion**: Three.js, Motion
+- **Icons**: `@lucide/astro`
+
+## Project Structure
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── assets/          # Artwork, textures, and button illustrations
+├── config/          # Event metadata and WhatsApp invite message template
+├── features/        # Global overlays and standalone apps
+│   ├── audio-control/
+│   ├── backdrop-3d/
+│   ├── invite-generator/
+│   └── splash-screen/
+├── layouts/         # BaseLayout, InvitationLayout, InviteGeneratorLayout
+├── pages/           # / (index.astro) and /invitar (invitar.astro)
+├── sections/        # Ordered landing sections (01-hero .. 08-closing-footer)
+├── shared/          # Cross-cutting code (never imports from features/ or sections/)
+│   ├── components/  # Reusable UI primitives (magic-button/, section-header/)
+│   ├── constants/   # Motion easing curves and storage key constants
+│   ├── types/       # Global Window augmentations and typed xv:* event bus
+│   └── utils/       # Pure shared helpers (canvas, clipboard, pdf, reveal, storage, webgl)
+└── styles/          # Tailwind tokens, base reset, shared surfaces, shell rules
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Cross-layer imports use `tsconfig.json` path aliases (`@shared/*`, `@config/*`, `@styles/*`, `@layouts/*`, `@features/*`, `@sections/*`, `@assets/*`). Complex sections and features separate responsibilities into `components/`, `styles/`, and `scripts/` subfolders.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Environment Variables
 
-Any static assets, like images, can be placed in the `public/` directory.
+Copy `.env.example` to `.env` and configure:
 
-## 🧞 Commands
+| Variable | Description |
+| :--- | :--- |
+| `INVITE_PIN` | Server-side PIN used to hash and gate access to `/invitar`. Falls back to `eventConfig.inviteGenerator.defaultPinFallback` if unset. |
 
-All commands are run from the root of the project, from a terminal:
+## Commands
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+| Command | Action |
+| :--- | :--- |
+| `pnpm install` | Install dependencies |
+| `pnpm dev` | Start local development server (`http://localhost:4321`) |
+| `pnpm build` | Build production static site to `./dist/` |
+| `pnpm preview` | Preview the production build locally |
 
-## 👀 Want to learn more?
+## Preserved URL Contracts
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- Public host generator route: `/invitar`
+- Guest link parameters: `?p=<base64url-token>` (expands client-side to `?invitado=...&pases=...&mesa=...`)

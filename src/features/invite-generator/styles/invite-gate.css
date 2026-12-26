@@ -1,0 +1,105 @@
+.invite-gate__icon-wrap {
+  color: var(--inv-gold);
+  background: rgba(245, 199, 103, 0.1);
+  border: 1px solid rgba(245, 199, 103, 0.36);
+}
+
+.invite-gate__back {
+  color: var(--inv-ink-muted);
+  transition: color 160ms var(--inv-ease), background-color 160ms var(--inv-ease);
+}
+
+.invite-gate__back:hover {
+  color: var(--inv-gold);
+  background-color: rgba(245, 199, 103, 0.08);
+}
+
+.invite-gate__back:focus-visible {
+  outline: 2px solid var(--inv-sky);
+  outline-offset: 2px;
+  color: var(--inv-ink);
+}
+
+/* Segmented OTP input backed by a single transparent native input */
+.invite-otp__slot {
+  border-radius: var(--inv-radius-control);
+  border: 1px solid var(--inv-field-border);
+  background-color: var(--inv-field-bg);
+  color: var(--inv-ink);
+  transition:
+    border-color 160ms var(--inv-ease),
+    box-shadow 160ms var(--inv-ease),
+    background-color 160ms var(--inv-ease);
+}
+
+.invite-otp__slot.is-filled {
+  border-color: rgba(245, 199, 103, 0.52);
+  background-color: rgba(19, 11, 36, 0.88);
+}
+
+.invite-otp__slot.is-active {
+  border-color: var(--inv-sky);
+  box-shadow: 0 0 0 3px rgba(114, 221, 247, 0.22);
+  background-color: rgba(9, 5, 18, 0.92);
+}
+
+.invite-otp__slot.is-active.is-empty::after {
+  content: "";
+  width: 2px;
+  height: 22px;
+  border-radius: 2px;
+  background-color: var(--inv-sky);
+  animation: inviteOtpCaret 1.05s steps(2, start) infinite;
+}
+
+@keyframes inviteOtpCaret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.invite-otp__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background-color: var(--inv-gold);
+}
+
+.invite-otp.is-invalid .invite-otp__slot {
+  border-color: var(--inv-error-border);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+.invite-otp__input:focus {
+  outline: none;
+}
+
+@media (max-width: 359px) {
+  .invite-otp__slots {
+    gap: 8px;
+  }
+
+  .invite-otp__slot {
+    width: 48px;
+    height: 54px;
+    font-size: 1.35rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .invite-otp__slot.is-active,
+  .invite-gate__back:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-otp__slot.is-active.is-empty::after {
+    animation: none;
+  }
+
+  .invite-otp__slot,
+  .invite-gate__back {
+    transition: none;
+  }
+}

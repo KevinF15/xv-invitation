@@ -1,0 +1,47 @@
+---
+import { MapPin } from "@lucide/astro";
+import mapsButtonImg from "@assets/button/button_04_maps.png";
+import { eventConfig } from "@config/event";
+import MagicButton from "@shared/components/magic-button/MagicButton.astro";
+
+const mapsUrl = eventConfig.venue.mapsUrl;
+---
+
+<div class="reveal-card flex flex-col items-center gap-1.5 px-4 mt-3">
+	{mapsUrl ? (
+		<MagicButton
+			href={mapsUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			image={mapsButtonImg}
+			width={720}
+			loading="lazy"
+			class="location-maps-magic mx-auto"
+		>
+			<span class="inline-flex items-center justify-center gap-[7px]">
+				<span>Ver en Google Maps</span>
+				<span class="sr-only"> (se abre en una nueva pestaña)</span>
+			</span>
+		</MagicButton>
+	) : (
+		<>
+			<MagicButton
+				type="button"
+				disabled={true}
+				sparkles={false}
+				image={mapsButtonImg}
+				width={720}
+				loading="lazy"
+				class="location-maps-magic mx-auto"
+			>
+				<span class="inline-flex items-center justify-center gap-[7px]">
+					<MapPin class="size-5 shrink-0" stroke-width={2} aria-hidden="true" />
+					<span>Google Maps próximamente</span>
+				</span>
+			</MagicButton>
+			<p class="m-0 font-serif italic text-[0.9rem] text-alice-silver text-center text-shadow-soft">
+				El enlace se activará al confirmar el salón.
+			</p>
+		</>
+	)}
+</div>

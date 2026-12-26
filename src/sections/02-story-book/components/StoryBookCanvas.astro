@@ -1,0 +1,91 @@
+---
+import { getImage } from "astro:assets";
+import closedBookImg from "@assets/01_closed_book.webp";
+import royalCrestImg from "@assets/royal_crest.webp";
+import bookInnerCover from "@assets/book_inner_cover.jpeg";
+import bookBlankPage from "@assets/book_blank_page.jpeg";
+import bookSpine from "@assets/book_spine.jpeg";
+import bookPageEdges from "@assets/book_page_edges.jpeg";
+import bookPageLeft from "@assets/book_page_left.jpeg";
+import bookPageRight from "@assets/book_page_right.jpeg";
+import bookIllusRapunzel from "@assets/book_illus_rapunzel.jpeg";
+import bookIllusAlice from "@assets/book_illus_alice.jpeg";
+import bookIllusKingdomRapunzel from "@assets/book_illus_kingdom_rapunzel.jpeg";
+import bookIllusKingdomAlice from "@assets/book_illus_kingdom_alice.jpeg";
+import { eventConfig } from "@config/event";
+
+interface Props {
+	storyTitle: string;
+	storyBody: string;
+	parentsEyebrow: string;
+	inviteEyebrow: string;
+	inviteClosing: string;
+}
+
+const {
+	storyTitle,
+	storyBody,
+	parentsEyebrow,
+	inviteEyebrow,
+	inviteClosing,
+} = Astro.props;
+
+const [
+	texClosedCover,
+	texCrest,
+	texInnerCover,
+	texBlankPage,
+	texSpine,
+	texPageEdges,
+	texPageLeft,
+	texPageRight,
+	texIllusRapunzel,
+	texIllusAlice,
+	texIllusKingdomRapunzel,
+	texIllusKingdomAlice,
+] = await Promise.all([
+	getImage({ src: closedBookImg, width: 1000, format: "webp", quality: 88 }),
+	getImage({ src: royalCrestImg, width: 420, format: "webp", quality: 90 }),
+	getImage({ src: bookInnerCover, width: 768, format: "webp", quality: 84 }),
+	getImage({ src: bookBlankPage, width: 768, format: "webp", quality: 82 }),
+	getImage({ src: bookSpine, width: 256, format: "webp", quality: 84 }),
+	getImage({ src: bookPageEdges, width: 256, format: "webp", quality: 82 }),
+	getImage({ src: bookPageLeft, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookPageRight, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookIllusRapunzel, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookIllusAlice, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookIllusKingdomRapunzel, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookIllusKingdomAlice, width: 900, format: "webp", quality: 86 }),
+]);
+---
+
+<canvas
+	id="book-3d-canvas"
+	class="book-3d-canvas absolute inset-0 w-full h-full z-[2] pointer-events-none"
+	aria-hidden="true"
+	data-closed-cover={texClosedCover.src}
+	data-crest={texCrest.src}
+	data-inner-cover={texInnerCover.src}
+	data-blank-page={texBlankPage.src}
+	data-spine={texSpine.src}
+	data-page-edges={texPageEdges.src}
+	data-page-left={texPageLeft.src}
+	data-page-right={texPageRight.src}
+	data-illus-rapunzel={texIllusRapunzel.src}
+	data-illus-alice={texIllusAlice.src}
+	data-illus-kingdom-rapunzel={texIllusKingdomRapunzel.src}
+	data-illus-kingdom-alice={texIllusKingdomAlice.src}
+	data-cover-title="XV AÑOS"
+	data-cover-names={eventConfig.twins.shortPair}
+	data-story-title={storyTitle}
+	data-story-body={storyBody}
+	data-parents-eyebrow={parentsEyebrow}
+	data-parents-first={eventConfig.parents.first}
+	data-parents-second={eventConfig.parents.second}
+	data-parents-conjunction={eventConfig.parents.conjunction}
+	data-parents-names={eventConfig.parents.display}
+	data-invite-eyebrow={inviteEyebrow}
+	data-twin-first={eventConfig.twins.first.display}
+	data-twin-second={eventConfig.twins.second.display}
+	data-invite-closing={inviteClosing}
+></canvas>

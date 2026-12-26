@@ -1,35 +1,77 @@
-export const eventConfig = {
+import type { EventConfig } from "@shared/types/event-config";
+import {
+  formatDisplayDate,
+  formatShortDate,
+  formatTime12h,
+  formatTime24h,
+  formatTimeRange12h,
+} from "@shared/utils/date-format";
+
+const TIME_ZONE = "America/Caracas";
+
+const rawSchedule = {
+  receptionStartISO: "2027-02-13T19:00:00-04:00",
+  receptionEndISO: "2027-02-13T20:00:00-04:00",
+  entranceISO: "2027-02-13T20:30:00-04:00",
+  rsvpDeadlineISO: "2027-02-01T23:59:59-04:00",
+} as const;
+
+export const eventConfig: EventConfig = {
   twins: {
-    firstFull: "Arianna V. Torres Aricuco",
-    secondFull: "Arianny S. Torres Aricuco",
-    firstShort: "Arianna",
-    secondShort: "Arianny",
-    shortPair: "Arianna y Arianny",
+    first: {
+      short: "Arianna",
+      display: "Arianna Valentina",
+      full: "Arianna V. Torres Aricuco",
+    },
+    second: {
+      short: "Arianny",
+      display: "Arianny Sofia",
+      full: "Arianny S. Torres Aricuco",
+    },
+    get shortPair() {
+      return `${this.first.short} y ${this.second.short}`;
+    },
   },
-  parents: "Jhon Torres e Iris Aricuco",
+  parents: {
+    first: "Jhon Torres",
+    second: "Iris Aricuco",
+    conjunction: "e",
+    get display() {
+      return `${this.first} ${this.conjunction} ${this.second}`;
+    },
+  },
   dates: {
-    displayDate: "Sábado, 13 de febrero de 2027",
-    receptionISO: "2027-02-13T19:00:00-04:00",
-    entranceISO: "2027-02-13T20:30:00-04:00",
-    receptionStart: "7:00 PM",
-    receptionRange: "7:00 – 8:00 PM",
-    entranceHour: "8:30 PM",
-    rsvpDeadline: "1 de febrero de 2027",
+    timeZone: TIME_ZONE,
+    receptionISO: rawSchedule.receptionStartISO,
+    receptionEndISO: rawSchedule.receptionEndISO,
+    entranceISO: rawSchedule.entranceISO,
+    displayDate: formatDisplayDate(rawSchedule.receptionStartISO, TIME_ZONE),
+    receptionStart: formatTime12h(rawSchedule.receptionStartISO, TIME_ZONE).full,
+    receptionRange: formatTimeRange12h(
+      rawSchedule.receptionStartISO,
+      rawSchedule.receptionEndISO,
+      TIME_ZONE
+    ),
+    entranceHour: formatTime12h(rawSchedule.entranceISO, TIME_ZONE).full,
+    entranceTime24: formatTime24h(rawSchedule.entranceISO, TIME_ZONE),
+  },
+  rsvp: {
+    whatsappPhone: "584127397934",
+    deadlineISO: rawSchedule.rsvpDeadlineISO,
+    deadlineDisplay: formatShortDate(rawSchedule.rsvpDeadlineISO, TIME_ZONE, true),
+    deadlineShort: formatShortDate(rawSchedule.rsvpDeadlineISO, TIME_ZONE, false),
   },
   venue: {
     name: "Colegio de Ingenieros",
     address: "Carrera 15 esquina calle 59 (con calles 59 y 60), Barquisimeto, estado Lara.",
     mapsUrl: "https://maps.app.goo.gl/XPP5zvwD93QHxAnt5",
   },
-  whatsapp: {
-    phone: "584127397934",
-  },
   album: {
-    url: "#",
-    qrImageUrl: "",
+    url: null,
+    qrImageUrl: null,
   },
   audio: {
-    src: "/assets/musica.mp3",
+    src: "/assets/music.mp3",
   },
   defaults: {
     guest: "Invitado Especial",
@@ -42,4 +84,4 @@ export const eventConfig = {
     tableCount: 15,
     defaultPinFallback: "2027",
   },
-} as const;
+};

@@ -1,0 +1,138 @@
+.invite-result__title {
+  color: var(--inv-gold);
+}
+
+.invite-result__title:focus {
+  outline: none;
+}
+
+.invite-result__title:focus-visible {
+  outline: 2px solid var(--inv-sky);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.invite-edit-btn {
+  border: 1px solid rgba(226, 232, 240, 0.24);
+  background: rgba(19, 11, 36, 0.72);
+  color: var(--inv-ink);
+  transition:
+    border-color 160ms var(--inv-ease),
+    background-color 160ms var(--inv-ease),
+    color 160ms var(--inv-ease);
+}
+
+.invite-edit-btn:hover {
+  border-color: rgba(245, 199, 103, 0.56);
+  color: var(--inv-gold);
+  background: rgba(45, 20, 70, 0.8);
+}
+
+.invite-summary {
+  border-bottom: 1px solid rgba(226, 232, 240, 0.14);
+}
+
+.invite-summary__meta {
+  color: var(--inv-sky);
+}
+
+.invite-message-wrap::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 36px;
+  border-radius: 0 0 calc(var(--inv-radius-control) - 1px) calc(var(--inv-radius-control) - 1px);
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 5, 18, 0.94) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--inv-ease);
+}
+
+.invite-message-wrap.has-overflow::after {
+  opacity: 1;
+}
+
+.invite-message-preview {
+  border-radius: var(--inv-radius-control);
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  background-color: rgba(9, 5, 18, 0.68);
+  color: var(--inv-ink);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 199, 103, 0.35) transparent;
+}
+
+.invite-message-preview:focus-visible {
+  outline: none;
+  border-color: var(--inv-sky);
+  box-shadow: 0 0 0 3px rgba(114, 221, 247, 0.22);
+}
+
+.invite-link-pill {
+  border-radius: var(--inv-radius-control);
+  border: 1px solid rgba(245, 199, 103, 0.34);
+  background-color: rgba(9, 5, 18, 0.78);
+  transition: border-color 160ms var(--inv-ease), box-shadow 160ms var(--inv-ease);
+}
+
+.invite-link-pill:focus-within {
+  border-color: var(--inv-sky);
+  box-shadow: 0 0 0 3px rgba(114, 221, 247, 0.22);
+}
+
+.invite-link-pill__input:focus-visible {
+  outline: none;
+}
+
+.invite-link-pill__btn {
+  border: 1px solid rgba(245, 199, 103, 0.42);
+  background: rgba(45, 20, 70, 0.68);
+  color: var(--inv-ink);
+  transition:
+    border-color 160ms var(--inv-ease),
+    background-color 160ms var(--inv-ease),
+    color 160ms var(--inv-ease);
+}
+
+.invite-link-pill__btn:hover {
+  border-color: var(--inv-gold);
+  background: rgba(45, 20, 70, 0.92);
+}
+
+.invite-link-pill__btn.is-copied {
+  border-color: var(--inv-success);
+  background: var(--inv-success-bg);
+  color: #ffffff;
+}
+
+@media (max-width: 359px) {
+  .invite-actions-secondary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .invite-message-preview:focus-visible,
+  .invite-link-pill:focus-within,
+  .invite-edit-btn:focus-visible,
+  .invite-link-pill__btn:focus-visible,
+  .invite-result__title:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .invite-edit-btn,
+  .invite-link-pill__btn {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-edit-btn,
+  .invite-link-pill,
+  .invite-link-pill__btn,
+  .invite-message-wrap::after {
+    transition: none;
+  }
+}

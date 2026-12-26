@@ -1,0 +1,37 @@
+---
+import "@styles/global.css";
+import BaseLayout from "./BaseLayout.astro";
+import { STORAGE_KEYS } from "@shared/constants/storage";
+import { eventConfig } from "@config/event";
+
+interface Props {
+	title?: string;
+	pinHash: string;
+}
+
+const {
+	title = `Crear Invitación — ${eventConfig.twins.shortPair}`,
+	pinHash,
+} = Astro.props;
+
+const authStorageKey = STORAGE_KEYS.inviteAuth;
+---
+
+<BaseLayout title={title} robots="noindex, nofollow" bodyClass="invite-body min-h-dvh m-0 text-alice-pearl antialiased">
+	<Fragment slot="head">
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<script is:inline define:vars={{ pinHash, authStorageKey }}>
+			try {
+				if (pinHash && window.localStorage.getItem(authStorageKey) === pinHash) {
+					document.documentElement.classList.add("invite-unlocked");
+				}
+			} catch {}
+		</script>
+	</Fragment>
+
+	<slot />
+</BaseLayout>

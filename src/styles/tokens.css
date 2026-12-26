@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  /* Rapunzel realm palette (Arianna V.) */
+  --color-rapunzel-lavender: #9b5de5;
+  --color-rapunzel-twilight: #2d1446;
+  --color-rapunzel-gold: #f5c767;
+  --color-rapunzel-gold-deep: #d49b35;
+
+  /* Alice realm palette (Arianny S.) */
+  --color-alice-sky: #72ddf7;
+  --color-alice-forest: #112a46;
+  --color-alice-silver: #e2e8f0;
+  --color-alice-pearl: #f8fafc;
+
+  /* Grimoire neutrals and ink accents */
+  --color-night-void: #090512;
+  --color-shell-obsidian: #130b24;
+  --color-parchment-ink: #2f1b16;
+  --color-parchment-ink-muted: #4a2e22;
+  --color-parchment-bronze: #a67828;
+  --color-gilded-ink: #241206;
+  --color-illuminated-ivory: #f8e5b8;
+
+  /* Typography */
+  --font-display: "Cinzel Decorative", serif;
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Cormorant Garamond", serif;
+}
+
+:root {
+  --ease-royal: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+}

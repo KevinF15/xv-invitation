@@ -1,96 +1,21 @@
 ---
-import { Image } from "astro:assets";
-import { QrCode, Camera } from "@lucide/astro";
-import marcoQr from "../../assets/07_qr_frame.webp";
-import btnAlbumImg from "../../assets/button/button_07_album.png";
-import { eventConfig } from "../../config/event";
-import SectionHeader from "../../components/SectionHeader.astro";
-import MagicButton from "../../components/MagicButton.astro";
-import "./shared-album.css";
-
-const hasQrImage = Boolean(eventConfig.album.qrImageUrl);
-const isExternalAlbum = eventConfig.album.url !== "#";
+import SectionHeader from "@shared/components/section-header/SectionHeader.astro";
+import AlbumQrFrame from "./components/AlbumQrFrame.astro";
+import AlbumAction from "./components/AlbumAction.astro";
+import "./styles/shared-album.css";
 ---
 
 <section
-	id="seccion-album"
-	class="album-section px-4 py-10"
-	aria-labelledby="seccion-album-heading"
+	id="album-section"
+	class="relative w-full px-4 py-10"
+	aria-labelledby="album-section-heading"
 >
-	<SectionHeader id="seccion-album-heading" title="Comparte la Magia" />
+	<SectionHeader id="album-section-heading" title="Comparte la Magia" />
 
-	<p class="album-intro reveal-card">
+	<p class="album-intro reveal-card max-w-[350px] mx-auto px-4 py-2.5 rounded-[16px] text-center font-serif font-semibold leading-[1.4] text-[rgba(248,250,252,0.96)]">
 		Escanea el código QR o toca el botón para subir las fotos y videos de la fiesta a nuestro álbum compartido.
 	</p>
 
-	<div class="qr-frame-wrap mx-auto mt-4 reveal-card">
-		<Image
-			src={marcoQr}
-			width={640}
-			format="webp"
-			quality={86}
-			loading="lazy"
-			decoding="async"
-			alt=""
-			aria-hidden="true"
-			class="w-full h-auto block select-none pointer-events-none"
-		/>
-
-		<div class="qr-slot">
-			{hasQrImage ? (
-				<img
-					src={eventConfig.album.qrImageUrl}
-					alt="Código QR del álbum compartido"
-					class="w-full h-full object-contain rounded-lg bg-white p-2"
-				/>
-			) : (
-				<div class="qr-placeholder">
-					<QrCode class="size-8 text-rapunzel-gold/85 mb-1.5" stroke-width={1.5} aria-hidden="true" />
-					<span class="qr-placeholder-text">
-						Código QR disponible el día del evento
-					</span>
-				</div>
-			)}
-		</div>
-	</div>
-
-	<div class="album-cta-wrap mt-4 reveal-card">
-		{isExternalAlbum ? (
-			<MagicButton
-				href={eventConfig.album.url}
-				target="_blank"
-				rel="noopener noreferrer"
-				image={btnAlbumImg}
-				width={720}
-				loading="lazy"
-				class="album-magic-btn"
-			>
-				<span class="album-magic-btn-content">
-					<Camera class="size-5 shrink-0" stroke-width={1.9} aria-hidden="true" />
-					<span>Subir Fotos al Álbum</span>
-					<span class="sr-only"> (se abre en una nueva pestaña)</span>
-				</span>
-			</MagicButton>
-		) : (
-			<>
-				<MagicButton
-					type="button"
-					disabled={true}
-					sparkles={false}
-					image={btnAlbumImg}
-					width={720}
-					loading="lazy"
-					class="album-magic-btn"
-				>
-					<span class="album-magic-btn-content">
-						<Camera class="size-5 shrink-0" stroke-width={1.9} aria-hidden="true" />
-						<span>Álbum próximamente</span>
-					</span>
-				</MagicButton>
-				<p class="album-pending-note text-shadow-soft">
-					Disponible el día de la celebración.
-				</p>
-			</>
-		)}
-	</div>
+	<AlbumQrFrame />
+	<AlbumAction />
 </section>

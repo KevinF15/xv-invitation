@@ -1,0 +1,32 @@
+---
+const stops = [
+	{ index: 0, tone: "is-gold", active: true, label: "Ir a El Cuento" },
+	{ index: 1, tone: "is-gold", active: false, label: "Ir a Celebración en el Reino de Rapunzel" },
+	{ index: 2, tone: "is-sky", active: false, label: "Ir a Celebración en el Reino de Alicia" },
+	{ index: 3, tone: "is-sky", active: false, label: "Ir a Invitación de los Padres" },
+];
+---
+
+<div class="story-controls relative mt-auto flex items-center justify-center z-[15]">
+	<div class="story-dots flex items-center gap-0.5 px-2.5 py-0.5 rounded-full" role="group" aria-label="Páginas de nuestra historia">
+		{stops.map((stop) => (
+			<button
+				type="button"
+				class:list={[
+					"story-dot-btn w-[34px] h-[34px] inline-flex items-center justify-center bg-transparent border-0 p-0 rounded-full cursor-pointer",
+					stop.tone,
+					stop.active && "is-active",
+				]}
+				data-story-stop={stop.index}
+				aria-current={stop.active ? "step" : undefined}
+				aria-label={stop.label}
+			>
+				<span class="story-dot-pill w-2 h-2 rounded-full"></span>
+			</button>
+		))}
+	</div>
+</div>
+
+<p id="story-scroll-hint" class="story-scroll-hint relative z-[15] mt-1.5 font-serif italic text-[0.9rem] text-[rgba(248,250,252,0.9)]">
+	Desliza o pasa la página para continuar
+</p>

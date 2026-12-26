@@ -1,0 +1,71 @@
+---
+import "@styles/global.css";
+import "@styles/shell.css";
+import BaseLayout from "./BaseLayout.astro";
+import Backdrop3D from "@features/backdrop-3d/Backdrop3D.astro";
+import { eventConfig } from "@config/event";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = `Nuestros XV Años — ${eventConfig.twins.shortPair}`,
+	description = `Invitación digital interactiva a los XV Años de ${eventConfig.twins.first.full} y ${eventConfig.twins.second.full}. ${eventConfig.dates.displayDate}.`,
+} = Astro.props;
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	includeGeneratorMeta={true}
+	includeOpenGraph={true}
+	bodyClass="book-locked is-loading"
+>
+	<Fragment slot="head">
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Great+Vibes&display=swap"
+			rel="stylesheet"
+		/>
+
+		<noscript>
+			<style>
+				body.book-locked {
+					overflow: auto !important;
+					height: auto !important;
+					touch-action: auto !important;
+				}
+				body.book-locked #main-story-content {
+					display: block !important;
+					opacity: 1 !important;
+					visibility: visible !important;
+					pointer-events: auto !important;
+				}
+				#hero-section,
+				#splash-screen {
+					display: none !important;
+				}
+				.story-section.is-awaiting-reveal .story-header,
+				.story-section.is-awaiting-reveal .story-left-title,
+				.story-section.is-awaiting-reveal .story-page-left .story-divider,
+				.story-section.is-awaiting-reveal .story-left-body,
+				.story-section.is-awaiting-reveal .story-controls,
+				.story-section.is-awaiting-reveal .story-scroll-hint {
+					opacity: 1 !important;
+					filter: none !important;
+					transform: none !important;
+				}
+			</style>
+		</noscript>
+	</Fragment>
+
+	<main
+		id="invitation-shell"
+		class="relative z-[1] w-full max-w-[480px] min-h-dvh mx-auto bg-shell-obsidian overflow-x-clip"
+	>
+		<h1 class="sr-only">{title}</h1>
+		<Backdrop3D />
+		<slot />
+	</main>
+</BaseLayout>

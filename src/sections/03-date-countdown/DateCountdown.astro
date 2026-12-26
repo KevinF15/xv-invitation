@@ -1,117 +1,25 @@
 ---
-import { Image } from "astro:assets";
-import calendarioImg from "../../assets/03_calendar_frame.webp";
-import marcoContador from "../../assets/03_countdown_frame.webp";
-import { eventConfig } from "../../config/event";
-import SectionHeader from "../../components/SectionHeader.astro";
-import "./date-countdown.css";
+import { eventConfig } from "@config/event";
+import SectionHeader from "@shared/components/section-header/SectionHeader.astro";
+import CeremonyDatePill from "./components/CeremonyDatePill.astro";
+import CalendarArtwork from "./components/CalendarArtwork.astro";
+import CountdownTimer from "./components/CountdownTimer.astro";
+import "./styles/date-countdown.css";
 ---
 
 <section
-	id="seccion-fecha"
-	class="date-section px-4 py-10"
-	aria-labelledby="seccion-fecha-heading"
+	id="date-section"
+	class="relative w-full px-4 py-10"
+	aria-labelledby="date-section-heading"
 	data-reception-iso={eventConfig.dates.receptionISO}
 	data-entrance-iso={eventConfig.dates.entranceISO}
 >
-	<SectionHeader id="seccion-fecha-heading" title="La Fecha Mágica" class="date-header" />
-
-	<!-- Cápsula ceremonial con fecha y horarios debajo del título -->
-	<div class="date-ceremony-wrap reveal-card">
-		<div class="date-ceremony-pill">
-			<time datetime={eventConfig.dates.receptionISO} class="date-ceremony-main">
-				{eventConfig.dates.displayDate}
-			</time>
-			<p class="date-ceremony-hours">
-				Recepción {eventConfig.dates.receptionStart} <span aria-hidden="true">·</span> Gran entrada {eventConfig.dates.entranceHour}
-			</p>
-		</div>
-	</div>
-
-	<!-- Calendario ilustrado de febrero 2027 -->
-	<div class="calendar-artwork-wrap reveal-card">
-		<Image
-			src={calendarioImg}
-			width={900}
-			format="webp"
-			quality={88}
-			loading="lazy"
-			decoding="async"
-			alt="Calendario ilustrado de febrero de 2027 resaltando el sábado 13"
-			class="calendar-artwork-img"
-		/>
-	</div>
-
-	<!-- Contador inteligente -->
-	<div class="countdown-block reveal-card">
-		<h3 id="countdown-title" class="countdown-title">
-			El tiempo corre… ¡no llegues tarde!
-		</h3>
-
-		<div id="countdown-frame-wrap" class="countdown-frame-wrap mt-2">
-			<Image
-				src={marcoContador}
-				width={900}
-				format="webp"
-				quality={86}
-				loading="lazy"
-				decoding="async"
-				alt=""
-				aria-hidden="true"
-				class="w-full h-auto block select-none pointer-events-none"
-			/>
-
-			<div
-				id="countdown-windows"
-				class="countdown-windows-grid"
-				role="timer"
-				aria-live="off"
-				aria-labelledby="countdown-title"
-			>
-				<div id="cd-days-box" class="countdown-window">
-					<span class="countdown-flip-slot">
-						<span id="cd-days" class="countdown-digit">--</span>
-					</span>
-					<span id="cd-days-label" class="countdown-label">Días</span>
-				</div>
-				<div class="countdown-window">
-					<span class="countdown-flip-slot">
-						<span id="cd-hours" class="countdown-digit">--</span>
-					</span>
-					<span id="cd-hours-label" class="countdown-label">Horas</span>
-				</div>
-				<div class="countdown-window">
-					<span class="countdown-flip-slot">
-						<span id="cd-minutes" class="countdown-digit">--</span>
-					</span>
-					<span class="countdown-label">
-						<span aria-hidden="true">Min</span>
-						<span class="sr-only">Minutos</span>
-					</span>
-				</div>
-				<div class="countdown-window">
-					<span class="countdown-flip-slot">
-						<span id="cd-seconds" class="countdown-digit">--</span>
-					</span>
-					<span class="countdown-label">
-						<span aria-hidden="true">Seg</span>
-						<span class="sr-only">Segundos</span>
-					</span>
-				</div>
-			</div>
-		</div>
-
-		<div
-			id="countdown-live-msg"
-			class="royal-glass-card countdown-live-banner is-hidden-live"
-			aria-live="polite"
-			aria-atomic="true"
-		>
-			<p id="countdown-live-text" class="countdown-live-text font-display font-bold text-royal-gradient leading-snug"></p>
-		</div>
-	</div>
+	<SectionHeader id="date-section-heading" title="La Fecha Mágica" class="date-header" />
+	<CeremonyDatePill />
+	<CalendarArtwork />
+	<CountdownTimer />
 </section>
 
 <script>
-	import "./date-countdown.ts";
+	import "./scripts/date-countdown.ts";
 </script>

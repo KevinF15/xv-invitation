@@ -1,0 +1,64 @@
+.album-intro {
+  background: rgba(13, 8, 28, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  font-size: clamp(0.95rem, 3.7vw, 1.06rem);
+  text-wrap: balance;
+}
+
+.qr-frame-wrap {
+  width: min(94%, 348px);
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.72));
+  animation: qrHaloBreath 4.8s ease-in-out infinite;
+  will-change: filter;
+}
+
+@keyframes qrHaloBreath {
+  0%,
+  100% {
+    filter:
+      drop-shadow(0 14px 24px rgba(0, 0, 0, 0.72))
+      drop-shadow(0 0 12px rgba(245, 199, 103, 0.28));
+  }
+  50% {
+    filter:
+      drop-shadow(0 14px 24px rgba(0, 0, 0, 0.7))
+      drop-shadow(0 0 22px rgba(114, 221, 247, 0.36));
+  }
+}
+
+.qr-slot {
+  inset: 24.2%;
+}
+
+.qr-placeholder {
+  background: rgba(12, 16, 32, 0.9);
+  border: 1px dashed rgba(245, 199, 103, 0.55);
+}
+
+.qr-placeholder-text {
+  font-size: clamp(0.76rem, 3vw, 0.88rem);
+}
+
+.album-magic-btn {
+  width: 100%;
+  max-width: 368px;
+}
+
+.album-magic-btn .magic-btn__label {
+  padding: 0 15%;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(0.9rem, 3.8vw, 1.06rem);
+  letter-spacing: 0.03em;
+  color: #fff6dc;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-frame-wrap {
+    animation: none !important;
+    will-change: auto;
+  }
+}

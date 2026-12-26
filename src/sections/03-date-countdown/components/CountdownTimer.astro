@@ -1,0 +1,72 @@
+---
+import { Image } from "astro:assets";
+import countdownFrameImg from "@assets/03_countdown_frame.webp";
+---
+
+<div class="reveal-card mt-3 text-center">
+	<h3 id="countdown-title" class="countdown-title inline-block font-serif italic font-bold text-alice-pearl leading-[1.3] px-4 py-1 rounded-full">
+		El tiempo corre… ¡no llegues tarde!
+	</h3>
+
+	<div id="countdown-frame-wrap" class="countdown-frame-wrap relative">
+		<Image
+			src={countdownFrameImg}
+			width={900}
+			format="webp"
+			quality={86}
+			loading="lazy"
+			decoding="async"
+			alt=""
+			aria-hidden="true"
+			class="w-full h-auto block select-none pointer-events-none"
+		/>
+
+		<div
+			id="countdown-windows"
+			class="countdown-windows-grid absolute grid grid-cols-4"
+			role="timer"
+			aria-live="off"
+			aria-labelledby="countdown-title"
+		>
+			<div id="cd-days-box" class="countdown-window flex flex-col items-center justify-center p-0.5">
+				<span class="countdown-flip-slot relative inline-flex items-center justify-center min-w-[2.2ch]">
+					<span id="cd-days" class="countdown-digit inline-block font-display font-bold leading-none text-rapunzel-gold">--</span>
+				</span>
+				<span id="cd-days-label" class="countdown-label mt-[3px] font-serif font-bold uppercase tracking-[0.08em] text-alice-pearl">Días</span>
+			</div>
+			<div class="countdown-window flex flex-col items-center justify-center p-0.5">
+				<span class="countdown-flip-slot relative inline-flex items-center justify-center min-w-[2.2ch]">
+					<span id="cd-hours" class="countdown-digit inline-block font-display font-bold leading-none text-rapunzel-gold">--</span>
+				</span>
+				<span id="cd-hours-label" class="countdown-label mt-[3px] font-serif font-bold uppercase tracking-[0.08em] text-alice-pearl">Horas</span>
+			</div>
+			<div class="countdown-window flex flex-col items-center justify-center p-0.5">
+				<span class="countdown-flip-slot relative inline-flex items-center justify-center min-w-[2.2ch]">
+					<span id="cd-minutes" class="countdown-digit inline-block font-display font-bold leading-none text-rapunzel-gold">--</span>
+				</span>
+				<span class="countdown-label mt-[3px] font-serif font-bold uppercase tracking-[0.08em] text-alice-pearl">
+					<span aria-hidden="true">Min</span>
+					<span class="sr-only">Minutos</span>
+				</span>
+			</div>
+			<div class="countdown-window flex flex-col items-center justify-center p-0.5">
+				<span class="countdown-flip-slot relative inline-flex items-center justify-center min-w-[2.2ch]">
+					<span id="cd-seconds" class="countdown-digit inline-block font-display font-bold leading-none text-rapunzel-gold">--</span>
+				</span>
+				<span class="countdown-label mt-[3px] font-serif font-bold uppercase tracking-[0.08em] text-alice-pearl">
+					<span aria-hidden="true">Seg</span>
+					<span class="sr-only">Segundos</span>
+				</span>
+			</div>
+		</div>
+	</div>
+
+	<div
+		id="countdown-live-msg"
+		class="royal-glass-card countdown-live-banner is-hidden-live mt-3.5 px-4 py-[18px]"
+		aria-live="polite"
+		aria-atomic="true"
+	>
+		<p id="countdown-live-text" class="countdown-live-text font-display font-bold text-royal-gradient leading-snug"></p>
+	</div>
+</div>

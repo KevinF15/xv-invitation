@@ -1,0 +1,48 @@
+---
+import { Camera } from "@lucide/astro";
+import albumButtonImg from "@assets/button/button_07_album.png";
+import { eventConfig } from "@config/event";
+import MagicButton from "@shared/components/magic-button/MagicButton.astro";
+
+const albumUrl = eventConfig.album.url;
+---
+
+<div class="reveal-card flex flex-col items-center gap-1.5 mt-4">
+	{albumUrl ? (
+		<MagicButton
+			href={albumUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			image={albumButtonImg}
+			width={720}
+			loading="lazy"
+			class="album-magic-btn mx-auto"
+		>
+			<span class="inline-flex items-center justify-center gap-2">
+				<Camera class="size-5 shrink-0" stroke-width={1.9} aria-hidden="true" />
+				<span>Subir Fotos al Álbum</span>
+				<span class="sr-only"> (se abre en una nueva pestaña)</span>
+			</span>
+		</MagicButton>
+	) : (
+		<>
+			<MagicButton
+				type="button"
+				disabled={true}
+				sparkles={false}
+				image={albumButtonImg}
+				width={720}
+				loading="lazy"
+				class="album-magic-btn mx-auto"
+			>
+				<span class="inline-flex items-center justify-center gap-2">
+					<Camera class="size-5 shrink-0" stroke-width={1.9} aria-hidden="true" />
+					<span>Álbum próximamente</span>
+				</span>
+			</MagicButton>
+			<p class="m-0 font-serif italic text-[0.9rem] text-alice-silver text-center text-shadow-soft">
+				Disponible el día de la celebración.
+			</p>
+		</>
+	)}
+</div>

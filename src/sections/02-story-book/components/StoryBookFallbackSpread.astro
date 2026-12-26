@@ -1,0 +1,90 @@
+---
+import { Image } from "astro:assets";
+import { Diamond, Sparkle } from "@lucide/astro";
+import openBookImg from "@assets/02_open_book.webp";
+import { eventConfig } from "@config/event";
+
+interface Props {
+	storyTitle: string;
+	storyBody: string;
+	parentsEyebrow: string;
+	inviteEyebrow: string;
+	inviteClosing: string;
+}
+
+const {
+	storyTitle,
+	storyBody,
+	parentsEyebrow,
+	inviteEyebrow,
+	inviteClosing,
+} = Astro.props;
+---
+
+<div class="story-book-stage w-full overflow-hidden flex items-center">
+	<div id="story-book-track" class="story-book-track relative w-[200%] shrink-0">
+		<Image
+			id="story-book-img"
+			src={openBookImg}
+			width={1200}
+			format="webp"
+			quality={86}
+			loading="eager"
+			decoding="async"
+			alt="Libro abierto del cuento de Arianna y Arianny"
+			class="w-full h-auto block select-none pointer-events-none"
+		/>
+
+		<!-- Left page: the story (sr-only in 3D mode; visible in 2D fallback) -->
+		<article
+			id="story-page-left"
+			class="story-page story-page-left absolute flex flex-col justify-center items-center text-center text-rapunzel-twilight overflow-hidden px-2.5 py-2"
+		>
+			<h3 class="story-left-title font-display font-bold leading-[1.25] text-rapunzel-twilight">
+				{storyTitle}
+			</h3>
+			<div class="story-divider flex items-center justify-center gap-2 w-[72%] mx-auto my-[7px] text-parchment-bronze" aria-hidden="true">
+				<span class="flex-1 h-px"></span>
+				<Diamond size={10} fill="currentColor" stroke-width={1.5} class="shrink-0" aria-hidden="true" />
+				<span class="flex-1 h-px"></span>
+			</div>
+			<p class="story-left-body font-serif font-semibold leading-[1.38] text-parchment-ink">
+				{storyBody}
+			</p>
+		</article>
+
+		<!-- Right page: parents and official invitation (sr-only in 3D mode; visible in 2D fallback) -->
+		<article
+			id="story-page-right"
+			class="story-page story-page-right absolute flex flex-col justify-center items-center text-center text-rapunzel-twilight overflow-hidden px-2.5 py-2"
+		>
+			<h3 class="sr-only">Invitación oficial de nuestros padres</h3>
+			<div class="w-full px-1.5 py-2.5">
+				<p class="story-right-eyebrow font-serif italic font-semibold leading-[1.32] text-alice-forest">
+					{parentsEyebrow}
+				</p>
+				<p class="story-parents-names mt-1.5 font-display font-bold leading-[1.25] text-alice-forest">
+					<span class="block">{eventConfig.parents.first}</span>
+					<span class="block text-[0.72em] text-[#56667e] leading-[1.1]">{eventConfig.parents.conjunction.toUpperCase()}</span>
+					<span class="block">{eventConfig.parents.second}</span>
+				</p>
+				<div class="story-divider story-divider-silver flex items-center justify-center gap-2 w-[72%] mx-auto my-[7px] text-[#475569]" aria-hidden="true">
+					<span class="flex-1 h-px"></span>
+					<Sparkle size={12} fill="currentColor" stroke-width={1.5} class="shrink-0" aria-hidden="true" />
+					<span class="flex-1 h-px"></span>
+				</div>
+				<p class="story-right-eyebrow font-serif italic font-semibold leading-[1.32] text-alice-forest">
+					{inviteEyebrow}
+				</p>
+				<p class="story-twins-full mt-1.5 font-script leading-[1.12] text-alice-forest">
+					{eventConfig.twins.first.display}
+					<span class="block text-[0.88em] text-[#8a662a] leading-[0.95]">y</span>
+					{eventConfig.twins.second.display}
+				</p>
+				<p class="story-right-closing mt-2 font-serif italic font-semibold leading-[1.3] text-parchment-ink">
+					{inviteClosing}
+				</p>
+			</div>
+		</article>
+	</div>
+</div>

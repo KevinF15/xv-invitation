@@ -1,0 +1,49 @@
+---
+import { Image } from "astro:assets";
+import closedBookImg from "@assets/01_closed_book.webp";
+import royalCrestImg from "@assets/royal_crest.webp";
+import { eventConfig } from "@config/event";
+---
+
+<div
+	id="hero-book-trigger"
+	class="hero-book-perspective cursor-pointer outline-none"
+	role="button"
+	tabindex="0"
+	aria-label="Abrir el libro de la invitación"
+>
+	<div id="hero-book-card" class="hero-book-card hero-book-fallback relative w-full">
+		<Image
+			id="hero-book-img"
+			src={closedBookImg}
+			width={900}
+			format="webp"
+			quality={90}
+			loading="eager"
+			decoding="sync"
+			alt="Libro cerrado de los XV Años de Arianna y Arianny"
+			class="w-full h-auto block select-none pointer-events-none"
+		/>
+
+		<p class="hero-book-title absolute top-[26%] left-[49%] -translate-x-1/2 w-[52%] text-center font-serif font-semibold tracking-[0.2em] leading-[1.2] pointer-events-none">
+			XV AÑOS
+		</p>
+
+		<div class="absolute top-1/2 left-[49%] -translate-x-1/2 -translate-y-1/2 w-[31%] aspect-square flex items-center justify-center pointer-events-none">
+			<Image
+				src={royalCrestImg}
+				width={360}
+				format="webp"
+				quality={90}
+				loading="eager"
+				decoding="sync"
+				alt="Escudo fusionado de Rapunzel y Alicia"
+				class="hero-crest-img w-full h-full object-contain ml-2.5"
+			/>
+		</div>
+
+		<p class="hero-book-names absolute top-[66.5%] left-[49%] -translate-x-1/2 w-[50%] text-center font-script leading-[1.15] pointer-events-none">
+			{eventConfig.twins.shortPair}
+		</p>
+	</div>
+</div>

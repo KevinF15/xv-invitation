@@ -1,0 +1,65 @@
+---
+import { Image } from "astro:assets";
+import locationScrollImg from "@assets/04_location_scroll.webp";
+import { eventConfig } from "@config/event";
+
+const venueName = eventConfig.venue.name ?? "Salón por confirmar";
+const venueAddress =
+	eventConfig.venue.address ?? "Pronto compartiremos la dirección exacta";
+---
+
+<div class="relative w-full">
+	<div class="scroll-container reveal-card relative">
+		<Image
+			src={locationScrollImg}
+			width={900}
+			format="webp"
+			quality={86}
+			loading="lazy"
+			decoding="async"
+			alt=""
+			aria-hidden="true"
+			class="scroll-img w-full h-auto block select-none pointer-events-none"
+		/>
+
+		<div class="scroll-overlay absolute flex flex-col items-center justify-center text-center text-rapunzel-twilight">
+			<div class="flex flex-col items-center gap-1">
+				<p class="scroll-venue-lead m-0 font-serif italic font-semibold leading-[1.2] text-parchment-ink-muted">
+					Se celebrará en el
+				</p>
+				<h3 class="scroll-venue-name m-0 font-display font-bold leading-[1.2] text-rapunzel-twilight">
+					{venueName}
+				</h3>
+				<address class="scroll-venue-address not-italic font-serif font-bold leading-[1.3] text-parchment-ink-muted max-w-[34ch]">
+					{venueAddress}
+				</address>
+			</div>
+
+			<dl class="scroll-schedule w-full m-0 grid grid-cols-2 items-center gap-1.5">
+				<div class="scroll-schedule-col flex flex-col items-center gap-0.5 px-1">
+					<dt class="scroll-schedule-label font-serif font-bold uppercase tracking-[0.09em] text-parchment-ink-muted">
+						Recepción
+					</dt>
+					<dd class="scroll-schedule-time m-0 font-serif font-bold leading-[1.15] text-rapunzel-twilight">
+						{eventConfig.dates.receptionRange}
+					</dd>
+				</div>
+				<div class="scroll-schedule-col flex flex-col items-center gap-0.5 px-1">
+					<dt class="scroll-schedule-label font-serif font-bold uppercase tracking-[0.09em] text-parchment-ink-muted">
+						Gran Entrada
+					</dt>
+					<dd class="scroll-schedule-time m-0 font-serif font-bold leading-[1.15] text-rapunzel-twilight">
+						<time datetime={eventConfig.dates.entranceTime24}>
+							{eventConfig.dates.entranceHour}
+						</time>
+					</dd>
+				</div>
+			</dl>
+
+			<p class="scroll-note m-0 font-serif italic font-bold leading-[1.32] text-parchment-ink max-w-[33ch]">
+				El acceso al salón será durante el horario de recepción, para que a las{" "}
+				{eventConfig.dates.entranceHour} recibamos juntos a las quinceañeras en su gran entrada.
+			</p>
+		</div>
+	</div>
+</div>

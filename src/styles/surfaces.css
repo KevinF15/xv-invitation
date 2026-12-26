@@ -1,0 +1,58 @@
+/* Bimetallic gold-to-silver display typography */
+.text-royal-gradient {
+  background: linear-gradient(
+    115deg,
+    var(--color-rapunzel-gold) 0%,
+    #fff3c4 28%,
+    var(--color-rapunzel-gold) 50%,
+    var(--color-alice-silver) 74%,
+    var(--color-alice-sky) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+}
+
+@media (forced-colors: active) {
+  .text-royal-gradient {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: CanvasText;
+    filter: none;
+  }
+}
+
+/* Dark translucent glass card with gold and silver inner filigree */
+.royal-glass-card {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(45, 20, 70, 0.78) 0%,
+    rgba(17, 42, 70, 0.82) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 199, 103, 0.38);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(226, 232, 240, 0.14),
+    inset 0 0 24px rgba(155, 93, 229, 0.16);
+}
+
+.royal-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  border-radius: calc(var(--radius-card) - 6px);
+  pointer-events: none;
+}
+
+.text-shadow-soft {
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.85),
+    0 1px 2px rgba(0, 0, 0, 0.9);
+}

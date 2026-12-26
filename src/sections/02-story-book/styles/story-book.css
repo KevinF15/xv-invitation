@@ -1,0 +1,188 @@
+.story-section {
+  height: 300vh;
+  height: 300svh;
+}
+
+.story-sticky-viewport {
+  height: 100vh;
+  height: 100svh;
+  padding: 58px 0 22px;
+  touch-action: pan-y;
+}
+
+.book-3d-canvas {
+  display: none;
+}
+
+html.has-book-3d .book-3d-canvas {
+  display: block;
+}
+
+.story-header {
+  margin-bottom: 10px;
+}
+
+/* In 3D mode text is painted onto the parchment mesh; keep HTML sr-only for screen readers */
+html.has-book-3d .story-book-stage {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+.story-book-track {
+  margin-top: -15%;
+  margin-bottom: -15%;
+  touch-action: pan-y;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.72));
+}
+
+.story-page {
+  top: 21%;
+  bottom: 21%;
+}
+
+.story-page-left {
+  left: 10.5%;
+  width: 37%;
+}
+
+.story-page-right {
+  left: 52.5%;
+  width: 37%;
+}
+
+.story-left-title {
+  font-size: clamp(0.92rem, 3.6vw, 1.12rem);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.8);
+}
+
+.story-divider span:first-child,
+.story-divider span:last-child {
+  background: linear-gradient(90deg, transparent, rgba(166, 120, 40, 0.65), transparent);
+}
+
+.story-divider-silver span:first-child,
+.story-divider-silver span:last-child {
+  background: linear-gradient(90deg, transparent, rgba(71, 85, 105, 0.55), transparent);
+}
+
+.story-left-body {
+  font-size: clamp(0.86rem, 3.3vw, 0.98rem);
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.65);
+}
+
+.story-right-eyebrow {
+  font-size: clamp(0.86rem, 3.3vw, 0.98rem);
+}
+
+.story-parents-names {
+  font-size: clamp(0.95rem, 3.7vw, 1.15rem);
+}
+
+.story-twins-full {
+  font-size: clamp(1.36rem, 5.1vw, 1.78rem);
+}
+
+.story-right-closing {
+  font-size: clamp(0.8rem, 3vw, 0.92rem);
+}
+
+html.has-book-3d body:not(.book-locked) .story-sticky-viewport {
+  cursor: grab;
+}
+
+html.has-book-3d body:not(.book-locked) .story-sticky-viewport.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.story-dots {
+  background: rgba(19, 11, 36, 0.62);
+  border: 1px solid rgba(245, 199, 103, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.story-dot-btn:focus-visible {
+  outline: 2px solid var(--color-alice-sky);
+  outline-offset: -2px;
+}
+
+.story-dot-pill {
+  background: rgba(226, 232, 240, 0.36);
+  transition:
+    width 0.28s var(--ease-royal),
+    background-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.story-dot-btn:hover .story-dot-pill {
+  background: rgba(248, 250, 252, 0.72);
+}
+
+.story-dot-btn.is-active.is-gold .story-dot-pill {
+  width: 22px;
+  background: var(--color-rapunzel-gold);
+  box-shadow: 0 0 10px rgba(245, 199, 103, 0.85);
+}
+
+.story-dot-btn.is-active.is-sky .story-dot-pill {
+  width: 22px;
+  background: var(--color-alice-sky);
+  box-shadow: 0 0 10px rgba(114, 221, 247, 0.85);
+}
+
+.story-scroll-hint {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.3s ease;
+}
+
+html:not(.has-book-3d) .story-section.is-awaiting-reveal .story-left-title,
+html:not(.has-book-3d) .story-section.is-awaiting-reveal .story-page-left .story-divider,
+html:not(.has-book-3d) .story-section.is-awaiting-reveal .story-left-body,
+.story-section.is-awaiting-reveal .story-header,
+.story-section.is-awaiting-reveal .story-controls,
+.story-section.is-awaiting-reveal .story-scroll-hint {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(10px);
+  pointer-events: none;
+  will-change: opacity, filter, transform;
+}
+
+body.book-locked .story-section.is-awaiting-reveal .story-header,
+body.book-locked .story-section.is-awaiting-reveal .story-controls,
+body.book-locked .story-section.is-awaiting-reveal .story-scroll-hint {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.book-locked .story-section.is-awaiting-reveal .story-page-right {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-height: 700px) {
+  .story-sticky-viewport {
+    padding-top: 48px;
+    padding-bottom: 10px;
+  }
+  .story-header {
+    margin-bottom: 6px;
+  }
+  .story-book-stage {
+    max-height: 68svh;
+  }
+  .story-left-body {
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+}

@@ -1,0 +1,19 @@
+---
+import { Sparkle } from "@lucide/astro";
+import { eventConfig } from "@config/event";
+import "./styles/closing-footer.css";
+---
+
+<footer class="reveal-card px-4 pt-6 pb-16 text-center">
+	<div class="closing-footer__divider flex items-center justify-center gap-2.5 mx-auto mb-5 text-rapunzel-gold" aria-hidden="true">
+		<span class="closing-footer__line flex-1 h-px"></span>
+		<Sparkle size={14} fill="currentColor" stroke-width={1.5} aria-hidden="true" />
+		<span class="closing-footer__line flex-1 h-px"></span>
+	</div>
+	<p class="closing-footer__title font-display font-bold leading-[1.15] tracking-[0.04em] text-royal-gradient">
+		¡Te Esperamos!
+	</p>
+	<p class="closing-footer__signature mt-2 font-script leading-[1.24] text-alice-pearl text-shadow-soft">
+		Con cariño,<br />{eventConfig.parents.display}.
+	</p>
+</footer>

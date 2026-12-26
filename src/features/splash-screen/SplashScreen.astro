@@ -1,0 +1,45 @@
+---
+import { eventConfig } from "@config/event";
+import SplashStars from "./components/SplashStars.astro";
+import SplashEmblem from "./components/SplashEmblem.astro";
+import "./styles/splash-screen.css";
+---
+
+<div
+	id="splash-screen"
+	class="splash-screen fixed inset-0 mx-auto w-full max-w-[480px] h-dvh z-[80] flex items-center justify-center overflow-hidden p-6"
+	role="status"
+	aria-live="polite"
+	aria-label="Cargando invitación mágica"
+>
+	<div id="splash-burst" class="splash-burst absolute -inset-[12%] pointer-events-none opacity-0 z-[3]" aria-hidden="true"></div>
+
+	<SplashStars />
+
+	<div id="splash-card" class="splash-card relative z-[2] flex flex-col items-center text-center">
+		<SplashEmblem />
+
+		<p class="splash-eyebrow m-0 font-display font-normal text-[0.78rem] tracking-[0.2em] uppercase">
+			Nuestros XV Años
+		</p>
+		<p class="splash-names mt-1.5 mb-6 font-script leading-[1.15] text-royal-gradient">
+			{eventConfig.twins.shortPair}
+		</p>
+
+		<div class="splash-progress-wrap" aria-hidden="true">
+			<div class="splash-progress-track relative w-full h-[5px] rounded-full overflow-visible">
+				<div id="splash-progress-fill" class="splash-progress-fill relative h-full rounded-full">
+					<span class="splash-progress-spark absolute -right-[3px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#fff8dc]"></span>
+				</div>
+			</div>
+		</div>
+
+		<p id="splash-status-text" class="splash-status-text mt-3.5 mb-0 min-h-[1.4em] font-serif italic font-semibold text-[0.98rem] tracking-[0.02em]">
+			Preparando el grimorio mágico...
+		</p>
+	</div>
+</div>
+
+<script>
+	import "./scripts/splash-screen.ts";
+</script>

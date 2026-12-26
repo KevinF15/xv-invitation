@@ -1,0 +1,30 @@
+---
+import { Image } from "astro:assets";
+import envelopesIconImg from "@assets/05_envelopes_icon.webp";
+---
+
+<article
+	class="protocol-chamber protocol-chamber--bottom absolute flex flex-col items-center justify-center text-center"
+	aria-labelledby="party-gifts-heading"
+>
+	<div class="protocol-icon-wrap protocol-icon-wrap--envelope flex items-center justify-center shrink-0 overflow-visible">
+		<Image
+			src={envelopesIconImg}
+			width={280}
+			format="webp"
+			quality={86}
+			loading="lazy"
+			decoding="async"
+			alt=""
+			aria-hidden="true"
+			class="protocol-icon-img protocol-icon-img--envelope object-contain"
+		/>
+	</div>
+
+	<h3 id="party-gifts-heading" class="protocol-title m-0 font-display font-bold leading-[1.12] tracking-[0.04em] text-royal-gradient">
+		Lluvia de Sobres
+	</h3>
+	<p class="protocol-copy m-0 font-serif font-semibold leading-[1.38] text-[rgba(248,250,252,0.96)] max-w-[29ch]">
+		Tu compañía es nuestro mejor regalo. Si deseas tener un detalle con ellas, habrá un buzón de Lluvia de Sobres en la recepción.
+	</p>
+</article>

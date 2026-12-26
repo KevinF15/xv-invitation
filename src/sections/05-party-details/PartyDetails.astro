@@ -1,26 +1,25 @@
 ---
 import { Image } from "astro:assets";
-import { X } from "@lucide/astro";
-import marcoProtocolo from "../../assets/05_protocol_frame.png";
-import iconoVestimenta from "../../assets/05_dress_code_icon.webp";
-import iconoSobres from "../../assets/05_envelopes_icon.webp";
-import SectionHeader from "../../components/SectionHeader.astro";
-import "./party-details.css";
+import protocolFrameImg from "@assets/05_protocol_frame.png";
+import SectionHeader from "@shared/components/section-header/SectionHeader.astro";
+import DressCodeChamber from "./components/DressCodeChamber.astro";
+import EnvelopeGiftsChamber from "./components/EnvelopeGiftsChamber.astro";
+import "./styles/party-details.css";
 ---
 
 <section
-	id="seccion-fiesta"
-	class="party-section py-10"
-	aria-labelledby="seccion-fiesta-heading"
+	id="party-section"
+	class="relative w-full overflow-x-clip py-10"
+	aria-labelledby="party-section-heading"
 >
 	<div class="px-4">
-		<SectionHeader id="seccion-fiesta-heading" title="Sobre la Fiesta" />
+		<SectionHeader id="party-section-heading" title="Sobre la Fiesta" />
 	</div>
 
-	<div class="protocol-stage">
-		<div class="protocol-plaque reveal-card">
+	<div class="relative w-full">
+		<div class="protocol-plaque reveal-card relative">
 			<Image
-				src={marcoProtocolo}
+				src={protocolFrameImg}
 				width={900}
 				format="webp"
 				quality={88}
@@ -31,93 +30,8 @@ import "./party-details.css";
 				class="protocol-frame-img w-full h-auto block select-none pointer-events-none"
 			/>
 
-			<!-- Cámara superior: Código de Vestimenta -->
-			<article
-				class="protocol-chamber protocol-chamber--top"
-				aria-labelledby="party-dress-heading"
-			>
-				<div class="protocol-icon-wrap">
-					<Image
-						src={iconoVestimenta}
-						width={280}
-						format="webp"
-						quality={86}
-						loading="lazy"
-						decoding="async"
-						alt=""
-						aria-hidden="true"
-						class="protocol-icon-img"
-					/>
-				</div>
-
-				<p class="protocol-eyebrow">Código de Vestimenta</p>
-				<h3
-					id="party-dress-heading"
-					class="protocol-title text-royal-gradient"
-				>
-					Formal
-				</h3>
-				<p class="protocol-copy">
-					Colores reservados para Arianna y Arianny:
-				</p>
-
-				<div
-					class="protocol-swatches"
-					role="list"
-					aria-label="Colores reservados que deben evitarse"
-				>
-					<span class="protocol-swatch" role="listitem">
-						<span
-							class="protocol-swatch-gem protocol-swatch-gem--purple"
-							aria-hidden="true"
-						>
-							<X size={10} stroke-width={3} aria-hidden="true" />
-						</span>
-						<span>Morados</span>
-					</span>
-					<span class="protocol-swatch" role="listitem">
-						<span
-							class="protocol-swatch-gem protocol-swatch-gem--sky"
-							aria-hidden="true"
-						>
-							<X size={10} stroke-width={3} aria-hidden="true" />
-						</span>
-						<span>Azul celeste</span>
-					</span>
-				</div>
-			</article>
-
-			<!-- Cámara inferior: Lluvia de Sobres -->
-			<article
-				class="protocol-chamber protocol-chamber--bottom"
-				aria-labelledby="party-gifts-heading"
-			>
-				<div class="protocol-icon-wrap protocol-icon-wrap--envelope">
-					<Image
-						src={iconoSobres}
-						width={280}
-						format="webp"
-						quality={86}
-						loading="lazy"
-						decoding="async"
-						alt=""
-						aria-hidden="true"
-						class="protocol-icon-img protocol-icon-img--envelope"
-					/>
-				</div>
-
-				<h3
-					id="party-gifts-heading"
-					class="protocol-title text-royal-gradient"
-				>
-					Lluvia de Sobres
-				</h3>
-				<p class="protocol-copy">
-					Tu compañía es nuestro mejor regalo. Si deseas tener un
-					detalle con ellas, habrá un buzón de Lluvia de Sobres en
-					la recepción.
-				</p>
-			</article>
+			<DressCodeChamber />
+			<EnvelopeGiftsChamber />
 		</div>
 	</div>
 </section>

@@ -1,0 +1,49 @@
+---
+import { Image } from "astro:assets";
+import { X } from "@lucide/astro";
+import dressCodeIconImg from "@assets/05_dress_code_icon.webp";
+---
+
+<article
+	class="protocol-chamber protocol-chamber--top absolute flex flex-col items-center justify-center text-center"
+	aria-labelledby="party-dress-heading"
+>
+	<div class="protocol-icon-wrap flex items-center justify-center shrink-0">
+		<Image
+			src={dressCodeIconImg}
+			width={280}
+			format="webp"
+			quality={86}
+			loading="lazy"
+			decoding="async"
+			alt=""
+			aria-hidden="true"
+			class="protocol-icon-img w-full h-full object-contain"
+		/>
+	</div>
+
+	<p class="protocol-eyebrow m-0 font-serif font-bold tracking-[0.1em] uppercase text-alice-silver">
+		Código de Vestimenta
+	</p>
+	<h3 id="party-dress-heading" class="protocol-title m-0 font-display font-bold leading-[1.12] tracking-[0.04em] text-royal-gradient">
+		Formal
+	</h3>
+	<p class="protocol-copy m-0 font-serif font-semibold leading-[1.38] text-[rgba(248,250,252,0.96)] max-w-[29ch]">
+		Colores reservados para Arianna y Arianny:
+	</p>
+
+	<div class="flex flex-wrap items-center justify-center gap-2 mt-1" role="list" aria-label="Colores reservados que deben evitarse">
+		<span class="protocol-swatch inline-flex items-center gap-1.5 py-1 pl-1.5 pr-[11px] rounded-full font-serif font-bold leading-[1.15] text-alice-pearl" role="listitem">
+			<span class="protocol-swatch-gem protocol-swatch-gem--purple w-4 h-4 rounded-full inline-flex items-center justify-center text-[0.65rem] font-bold text-white shrink-0" aria-hidden="true">
+				<X size={10} stroke-width={3} aria-hidden="true" />
+			</span>
+			<span>Morados</span>
+		</span>
+		<span class="protocol-swatch inline-flex items-center gap-1.5 py-1 pl-1.5 pr-[11px] rounded-full font-serif font-bold leading-[1.15] text-alice-pearl" role="listitem">
+			<span class="protocol-swatch-gem protocol-swatch-gem--sky w-4 h-4 rounded-full inline-flex items-center justify-center text-[0.65rem] font-bold text-white shrink-0" aria-hidden="true">
+				<X size={10} stroke-width={3} aria-hidden="true" />
+			</span>
+			<span>Azul celeste</span>
+		</span>
+	</div>
+</article>

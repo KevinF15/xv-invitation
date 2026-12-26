@@ -1,0 +1,58 @@
+---
+import { getImage } from "astro:assets";
+import vipPassTicketImg from "@assets/06_vip_pass_ticket.webp";
+import { eventConfig } from "@config/event";
+
+const optimizedPass = await getImage({
+	src: vipPassTicketImg,
+	width: 1400,
+	format: "webp",
+	quality: 92,
+});
+
+const defaultPassesWord =
+	eventConfig.defaults.passes === 1 ? "Persona" : "Personas";
+---
+
+<div class="relative w-full">
+	<div
+		id="downloadable-pass"
+		class="vip-pass-card relative"
+		data-pass-texture={optimizedPass.src}
+	>
+		<img
+			src={optimizedPass.src}
+			width={optimizedPass.attributes.width}
+			height={optimizedPass.attributes.height}
+			loading="lazy"
+			decoding="async"
+			alt="Pase Real de Acceso a los XV Años de Arianna y Arianny"
+			class="w-full h-auto block select-none pointer-events-none"
+		/>
+
+		<div class="vip-pass-overlay absolute z-[1] flex flex-col items-center justify-center text-center px-2.5 py-1.5 rounded-[12px]">
+			<span class="vip-pass-kicker font-display font-normal tracking-[0.14em]">
+				PASE REAL DE ACCESO
+			</span>
+			<p id="pass-guest-name" class="vip-pass-guest mt-0.5 max-w-full font-script leading-[1.04]">
+				{eventConfig.defaults.guest}
+			</p>
+			<div class="mt-1 flex flex-col items-center justify-center gap-[3px]">
+				<span id="pass-guests-count" class="vip-pass-detail font-serif italic font-bold leading-[1.2]">
+					Válido para{" "}
+					<strong class="vip-pass-count-num">
+						{eventConfig.defaults.passes}
+					</strong>{" "}
+					{defaultPassesWord}
+				</span>
+				<span id="pass-table-number" class="vip-pass-table font-display font-bold leading-[1.2] tracking-[0.1em] uppercase">
+					MESA #{eventConfig.defaults.table.toUpperCase()}
+				</span>
+			</div>
+		</div>
+	</div>
+
+	<p class="mt-2 px-4 text-center font-serif italic font-semibold text-[0.94rem] text-[rgba(248,250,252,0.92)] text-shadow-soft">
+		Presenta este pase en la entrada
+	</p>
+</div>

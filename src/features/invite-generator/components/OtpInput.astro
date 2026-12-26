@@ -1,0 +1,39 @@
+---
+interface Props {
+	pinLength: number;
+}
+
+const { pinLength } = Astro.props;
+const otpSlots = Array.from({ length: pinLength }, (_, i) => i);
+---
+
+<div class="flex flex-col items-center gap-2.5">
+	<label for="pin-input" class="text-center text-[0.875rem] font-medium leading-[1.25] text-[rgba(226,232,240,0.82)]">
+		PIN de {pinLength} dígitos
+	</label>
+	<div id="pin-otp" class="invite-otp relative w-fit mx-auto mt-0.5">
+		<div class="invite-otp__slots flex items-center justify-center gap-3" aria-hidden="true">
+			{otpSlots.map((slotIndex) => (
+				<span
+					class="invite-otp__slot is-empty relative w-14 h-[60px] inline-flex items-center justify-center text-[1.55rem] font-bold leading-none tabular-nums"
+					data-otp-slot={slotIndex}
+				></span>
+			))}
+		</div>
+		<input
+			id="pin-input"
+			name="pin"
+			type="text"
+			inputmode="numeric"
+			pattern="[0-9]*"
+			maxlength={pinLength}
+			autocomplete="one-time-code"
+			enterkeyhint="go"
+			spellcheck="false"
+			autocapitalize="off"
+			class="invite-otp__input absolute inset-0 w-full h-full m-0 p-0 border-0 opacity-0 bg-transparent text-transparent caret-transparent text-[16px] cursor-text"
+			required
+		/>
+	</div>
+	<p id="pin-error" class="invite-error w-full m-0 px-3 py-2.5 rounded-[10px] text-[0.875rem] font-medium leading-[1.4] text-center" role="alert" aria-atomic="true"></p>
+</div>

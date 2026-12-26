@@ -1,0 +1,66 @@
+/* Lock scrolling while the hero book remains closed */
+body.book-locked {
+  overflow: hidden;
+  height: 100dvh;
+  touch-action: none;
+}
+
+/* Keep main story content transitions smooth once unlocked */
+#main-story-content {
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+/* In 3D mode, #story-section stays mounted at scrollY=0 to share one WebGL canvas */
+html.has-book-3d body.book-locked #main-story-content {
+  display: block;
+  opacity: 1;
+}
+
+html.has-book-3d body.book-locked #story-section ~ * {
+  display: none;
+}
+
+/* 2D fallback when WebGL is unavailable or reduced motion is enabled */
+html:not(.has-book-3d) body.book-locked #main-story-content {
+  display: none;
+}
+
+/* Blurred outer desktop backdrop */
+#desktop-backdrop-img {
+  filter: blur(26px) brightness(0.32) saturate(1.15);
+  transform: scale(1.12);
+}
+
+/* Centered mobile-width invitation shell */
+#invitation-shell {
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, 0.9),
+    0 0 1px 1px rgba(245, 199, 103, 0.18);
+}
+
+/* Crossfade between static fallback image and live WebGL backdrop */
+.shell-bg-fallback {
+  transition: opacity 0.7s ease;
+}
+
+.shell-bg-3d-canvas {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+html.has-bg-3d .shell-bg-3d-canvas {
+  opacity: 1;
+}
+
+html.has-bg-3d .shell-bg-fallback {
+  opacity: 0;
+}
+
+.shell-video-bg__scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 8, 32, 0.34) 0%,
+    rgba(16, 8, 32, 0.22) 50%,
+    rgba(13, 8, 28, 0.46) 100%
+  );
+}

@@ -1,0 +1,24 @@
+---
+import { Lock } from "@lucide/astro";
+import { eventConfig } from "@config/event";
+---
+
+<header class="flex items-start justify-between gap-3 px-0.5 pt-1 pb-0.5">
+	<div class="min-w-0">
+		<h2 class="invite-title m-0 font-display font-bold text-[1.25rem] leading-[1.2] tracking-[0.03em]">
+			Crear Invitación
+		</h2>
+		<p class="invite-subtitle mt-1 mb-0 text-[0.875rem] font-medium leading-[1.4]">
+			XV Años · {eventConfig.twins.shortPair}
+		</p>
+	</div>
+	<button
+		id="btn-lock-app"
+		type="button"
+		class="invite-lock-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-[0.875rem] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+		aria-label="Bloquear generador"
+	>
+		<Lock size={15} stroke-width={2} aria-hidden="true" />
+		<span>Bloquear</span>
+	</button>
+</header>

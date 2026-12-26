@@ -1,22 +1,9 @@
 ---
-import { Image, getImage } from "astro:assets";
-import { Diamond, Sparkle } from "@lucide/astro";
-import libroCerrado from "../../assets/01_closed_book.webp";
-import escudoCentral from "../../assets/royal_crest.webp";
-import libroAbierto from "../../assets/02_open_book.webp";
-import bookInnerCover from "../../assets/book_inner_cover.jpeg";
-import bookBlankPage from "../../assets/book_blank_page.jpeg";
-import bookSpine from "../../assets/book_spine.jpeg";
-import bookPageEdges from "../../assets/book_page_edges.jpeg";
-import bookPageLeft from "../../assets/book_page_left.jpeg";
-import bookPageRight from "../../assets/book_page_right.jpeg";
-import bookIllusRapunzel from "../../assets/book_illus_rapunzel.jpeg";
-import bookIllusAlice from "../../assets/book_illus_alice.jpeg";
-import bookIllusKingdomRapunzel from "../../assets/book_illus_kingdom_rapunzel.jpeg";
-import bookIllusKingdomAlice from "../../assets/book_illus_kingdom_alice.jpeg";
-import { eventConfig } from "../../config/event";
-import SectionHeader from "../../components/SectionHeader.astro";
-import "./story-book.css";
+import SectionHeader from "@shared/components/section-header/SectionHeader.astro";
+import StoryBookCanvas from "./components/StoryBookCanvas.astro";
+import StoryBookFallbackSpread from "./components/StoryBookFallbackSpread.astro";
+import StoryBookDots from "./components/StoryBookDots.astro";
+import "./styles/story-book.css";
 
 const STORY_TITLE = "El Cuento de Nuestras Princesas";
 const STORY_BODY =
@@ -25,209 +12,43 @@ const PARENTS_EYEBROW =
 	"Con la bendición de Dios y el amor incondicional que nos ha unido en cada paso, nosotros, sus padres:";
 const INVITE_EYEBROW =
 	"Con inmensa alegría y orgullo, tenemos el honor de invitarles a celebrar los XV Años de nuestras amadas hijas:";
-const TWIN_FIRST_DISPLAY = "Arianna Valentina";
-const TWIN_SECOND_DISPLAY = "Arianny Sofia";
 const INVITE_CLOSING =
 	"Queremos que sean parte de esta historia en una noche verdaderamente inolvidable.";
-const PARENT_PARTS = eventConfig.parents
-	.split(/\s+(?:&|e)\s+/i)
-	.map((p) => p.trim())
-	.filter(Boolean);
-
-const [
-	texClosedCover,
-	texCrest,
-	texInnerCover,
-	texBlankPage,
-	texSpine,
-	texPageEdges,
-	texPageLeft,
-	texPageRight,
-	texIllusRapunzel,
-	texIllusAlice,
-	texIllusKingdomRapunzel,
-	texIllusKingdomAlice,
-] = await Promise.all([
-	getImage({ src: libroCerrado, width: 1000, format: "webp", quality: 88 }),
-	getImage({ src: escudoCentral, width: 420, format: "webp", quality: 90 }),
-	getImage({ src: bookInnerCover, width: 768, format: "webp", quality: 84 }),
-	getImage({ src: bookBlankPage, width: 768, format: "webp", quality: 82 }),
-	getImage({ src: bookSpine, width: 256, format: "webp", quality: 84 }),
-	getImage({ src: bookPageEdges, width: 256, format: "webp", quality: 82 }),
-	getImage({ src: bookPageLeft, width: 900, format: "webp", quality: 86 }),
-	getImage({ src: bookPageRight, width: 900, format: "webp", quality: 86 }),
-	getImage({ src: bookIllusRapunzel, width: 900, format: "webp", quality: 86 }),
-	getImage({ src: bookIllusAlice, width: 900, format: "webp", quality: 86 }),
-	getImage({ src: bookIllusKingdomRapunzel, width: 900, format: "webp", quality: 86 }),
-	getImage({ src: bookIllusKingdomAlice, width: 900, format: "webp", quality: 86 }),
-]);
 ---
 
 <section
-	id="seccion-cuento"
-	class="story-section is-awaiting-reveal"
-	aria-labelledby="seccion-cuento-heading"
+	id="story-section"
+	class="story-section is-awaiting-reveal relative w-full"
+	aria-labelledby="story-section-heading"
 >
-	<div id="story-sticky-viewport" class="story-sticky-viewport">
-		<canvas
-			id="book-3d-canvas"
-			class="book-3d-canvas"
-			aria-hidden="true"
-			data-closed-cover={texClosedCover.src}
-			data-crest={texCrest.src}
-			data-inner-cover={texInnerCover.src}
-			data-blank-page={texBlankPage.src}
-			data-spine={texSpine.src}
-			data-page-edges={texPageEdges.src}
-			data-page-left={texPageLeft.src}
-			data-page-right={texPageRight.src}
-			data-illus-rapunzel={texIllusRapunzel.src}
-			data-illus-alice={texIllusAlice.src}
-			data-illus-kingdom-rapunzel={texIllusKingdomRapunzel.src}
-			data-illus-kingdom-alice={texIllusKingdomAlice.src}
-			data-cover-title="XV AÑOS"
-			data-cover-names={eventConfig.twins.shortPair}
-			data-story-title={STORY_TITLE}
-			data-story-body={STORY_BODY}
-			data-parents-eyebrow={PARENTS_EYEBROW}
-			data-parents-names={eventConfig.parents}
-			data-invite-eyebrow={INVITE_EYEBROW}
-			data-twin-first={TWIN_FIRST_DISPLAY}
-			data-twin-second={TWIN_SECOND_DISPLAY}
-			data-invite-closing={INVITE_CLOSING}
-		></canvas>
-
-		<SectionHeader
-			id="seccion-cuento-heading"
-			title="Nuestra Historia"
-			focusable={true}
-			class="story-header"
+	<div id="story-sticky-viewport" class="story-sticky-viewport sticky top-0 w-full overflow-hidden flex flex-col items-center justify-between">
+		<StoryBookCanvas
+			storyTitle={STORY_TITLE}
+			storyBody={STORY_BODY}
+			parentsEyebrow={PARENTS_EYEBROW}
+			inviteEyebrow={INVITE_EYEBROW}
+			inviteClosing={INVITE_CLOSING}
 		/>
 
-		<div class="story-book-stage">
-			<div id="story-book-track" class="story-book-track">
-				<Image
-					id="story-book-img"
-					src={libroAbierto}
-					width={1200}
-					format="webp"
-					quality={86}
-					loading="eager"
-					decoding="async"
-					alt="Libro abierto del cuento de Arianna y Arianny"
-					class="story-book-img"
-				/>
+		<SectionHeader
+			id="story-section-heading"
+			title="Nuestra Historia"
+			focusable={true}
+			class="story-header relative z-[15]"
+		/>
 
-				<!-- Página Izquierda: El Cuento (accesible sr-only en modo 3D; visible en fallback 2D) -->
-				<article
-					id="story-page-left"
-					class="story-page story-page-left"
-				>
-					<h3 class="story-left-title">{STORY_TITLE}</h3>
-					<div class="story-divider" aria-hidden="true">
-						<span></span>
-						<Diamond
-							size={10}
-							fill="currentColor"
-							stroke-width={1.5}
-							class="story-divider-icon"
-							aria-hidden="true"
-						/>
-						<span></span>
-					</div>
-					<p class="story-left-body">{STORY_BODY}</p>
-				</article>
+		<StoryBookFallbackSpread
+			storyTitle={STORY_TITLE}
+			storyBody={STORY_BODY}
+			parentsEyebrow={PARENTS_EYEBROW}
+			inviteEyebrow={INVITE_EYEBROW}
+			inviteClosing={INVITE_CLOSING}
+		/>
 
-				<!-- Página Derecha: Padres e Invitación Oficial (accesible sr-only en modo 3D; visible en fallback 2D) -->
-				<article
-					id="story-page-right"
-					class="story-page story-page-right"
-				>
-					<h3 class="sr-only">
-						Invitación oficial de nuestros padres
-					</h3>
-					<div class="story-parents-frame">
-						<p class="story-right-eyebrow">{PARENTS_EYEBROW}</p>
-						{PARENT_PARTS.length === 2 ? (
-							<p class="story-parents-names">
-								<span>{PARENT_PARTS[0]}</span>
-								<span class="story-parents-conj">E</span>
-								<span>{PARENT_PARTS[1]}</span>
-							</p>
-						) : (
-							<p class="story-parents-names">{eventConfig.parents}</p>
-						)}
-						<div
-							class="story-divider story-divider-silver"
-							aria-hidden="true"
-						>
-							<span></span>
-							<Sparkle
-								size={12}
-								fill="currentColor"
-								stroke-width={1.5}
-								class="story-divider-icon"
-								aria-hidden="true"
-							/>
-							<span></span>
-						</div>
-						<p class="story-right-eyebrow">{INVITE_EYEBROW}</p>
-						<p class="story-twins-full">
-							{TWIN_FIRST_DISPLAY}
-							<span class="story-twins-amp">y</span>
-							{TWIN_SECOND_DISPLAY}
-						</p>
-						<p class="story-right-closing">{INVITE_CLOSING}</p>
-					</div>
-				</article>
-			</div>
-		</div>
-
-		<!-- Marcadores de página (navegación por swipe, scroll o toque) -->
-		<div class="story-controls">
-			<div class="story-dots" role="group" aria-label="Páginas de nuestra historia">
-				<button
-					type="button"
-					class="story-dot-btn is-gold is-active"
-					data-story-stop="0"
-					aria-current="step"
-					aria-label="Ir a El Cuento"
-				>
-					<span class="story-dot-pill"></span>
-				</button>
-				<button
-					type="button"
-					class="story-dot-btn is-gold"
-					data-story-stop="1"
-					aria-label="Ir a Celebración en el Reino de Rapunzel"
-				>
-					<span class="story-dot-pill"></span>
-				</button>
-				<button
-					type="button"
-					class="story-dot-btn is-sky"
-					data-story-stop="2"
-					aria-label="Ir a Celebración en el Reino de Alicia"
-				>
-					<span class="story-dot-pill"></span>
-				</button>
-				<button
-					type="button"
-					class="story-dot-btn is-sky"
-					data-story-stop="3"
-					aria-label="Ir a Invitación de los Padres"
-				>
-					<span class="story-dot-pill"></span>
-				</button>
-			</div>
-		</div>
-
-		<p id="story-scroll-hint" class="story-scroll-hint">
-			Desliza o pasa la página para continuar
-		</p>
+		<StoryBookDots />
 	</div>
 </section>
 
 <script>
-	import "./story-book.ts";
+	import "./scripts/story-book.ts";
 </script>

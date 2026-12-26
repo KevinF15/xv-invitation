@@ -1,0 +1,53 @@
+---
+import { Lock, ArrowLeft } from "@lucide/astro";
+import { eventConfig } from "@config/event";
+import OtpInput from "./OtpInput.astro";
+import PasswordInput from "./PasswordInput.astro";
+
+interface Props {
+	useOtpMode: boolean;
+	pinLength: number;
+}
+
+const { useOtpMode, pinLength } = Astro.props;
+---
+
+<section id="pin-gate" class="flex-1 flex items-center justify-center py-4" aria-labelledby="pin-gate-title">
+	<div class="w-full flex flex-col items-center gap-3.5">
+		<div class="royal-glass-card invite-card w-full text-center px-[22px] pt-[30px] pb-6">
+			<div class="invite-gate__icon-wrap w-12 h-12 mx-auto mb-3.5 rounded-full flex items-center justify-center" aria-hidden="true">
+				<Lock size={21} stroke-width={1.9} />
+			</div>
+			<h2 id="pin-gate-title" class="invite-title m-0 font-display font-bold text-[1.4rem] leading-[1.24] tracking-[0.03em]">
+				Acceso Anfitriones
+			</h2>
+			<p class="invite-subtitle mt-2 mb-0 text-[0.9rem] font-medium leading-[1.4]">
+				XV Años · {eventConfig.twins.shortPair}
+			</p>
+
+			<form id="pin-form" class="mt-6 flex flex-col gap-4 text-left" novalidate>
+				{useOtpMode ? <OtpInput pinLength={pinLength} /> : <PasswordInput />}
+
+				<button
+					id="btn-pin-submit"
+					type="submit"
+					class="invite-btn invite-btn--primary w-full min-h-[50px] px-[18px] py-3 rounded-full text-[0.96rem] font-bold leading-[1.2] inline-flex items-center justify-center gap-2 cursor-pointer"
+				>
+					Entrar
+				</button>
+
+				<p class="invite-gate__session-note m-0 text-[0.8rem] leading-[1.4] text-center">
+					El acceso se guarda en este dispositivo hasta pulsar Bloquear.
+				</p>
+			</form>
+		</div>
+
+		<a
+			href="/"
+			class="invite-gate__back min-h-[44px] px-3.5 rounded-full inline-flex items-center justify-center gap-1.5 text-[0.875rem] font-medium no-underline"
+		>
+			<ArrowLeft size={16} stroke-width={2} aria-hidden="true" />
+			<span>Volver a la invitación</span>
+		</a>
+	</div>
+</section>

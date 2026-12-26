@@ -1,0 +1,17 @@
+---
+import { Image } from "astro:assets";
+import calendarImg from "@assets/03_calendar_frame.webp";
+---
+
+<div class="reveal-card w-full flex flex-col items-center">
+	<Image
+		src={calendarImg}
+		width={900}
+		format="webp"
+		quality={88}
+		loading="lazy"
+		decoding="async"
+		alt="Calendario ilustrado de febrero de 2027 resaltando el sábado 13"
+		class="calendar-artwork-img h-auto block select-none pointer-events-none"
+	/>
+</div>

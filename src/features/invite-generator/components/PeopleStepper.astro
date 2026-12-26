@@ -1,0 +1,48 @@
+---
+import { Minus, Plus } from "@lucide/astro";
+
+interface Props {
+	initialPasses: number;
+}
+
+const { initialPasses } = Astro.props;
+const initialPassesWord = initialPasses === 1 ? "persona" : "personas";
+---
+
+<div class="flex flex-col gap-2">
+	<span id="passes-label" class="text-[0.94rem] font-semibold leading-[1.25] text-alice-pearl">
+		Número de personas
+	</span>
+	<div
+		class="invite-stepper min-h-[50px] grid grid-cols-[44px_1fr_44px] items-center gap-2 px-[3px] py-0.5"
+		role="group"
+		aria-labelledby="passes-label"
+	>
+		<button
+			id="btn-passes-dec"
+			type="button"
+			class="invite-stepper__btn w-11 h-11 rounded-[9px] inline-flex items-center justify-center cursor-pointer"
+			aria-label="Restar una persona"
+			aria-controls="passes-value"
+		>
+			<Minus size={18} stroke-width={2.2} aria-hidden="true" />
+		</button>
+		<span
+			id="passes-value"
+			class="text-center text-[1rem] font-bold text-alice-pearl tabular-nums"
+			aria-live="polite"
+			aria-atomic="true"
+		>
+			{initialPasses} {initialPassesWord}
+		</span>
+		<button
+			id="btn-passes-inc"
+			type="button"
+			class="invite-stepper__btn w-11 h-11 rounded-[9px] inline-flex items-center justify-center cursor-pointer"
+			aria-label="Sumar una persona"
+			aria-controls="passes-value"
+		>
+			<Plus size={18} stroke-width={2.2} aria-hidden="true" />
+		</button>
+	</div>
+</div>

@@ -1,0 +1,49 @@
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-night-void);
+    color: var(--color-alice-pearl);
+    font-family: var(--font-serif);
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: rgba(245, 199, 103, 0.38) var(--color-night-void);
+    scrollbar-width: thin;
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background-color: var(--color-night-void);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(245, 199, 103, 0.32);
+    color: var(--color-alice-pearl);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-alice-sky);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+  }
+}

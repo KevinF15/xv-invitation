@@ -1,10 +1,10 @@
-¡Hola *{{invitado}}*! ✨
-Con mucha ilusión {{invitamos}} a celebrar los XV Años de *Arianna y Arianny* (*{{fecha}}*) 👑
+¡Hola *{{guest}}*! ✨
+Con mucha ilusión {{inviteVerb}} a celebrar los XV Años de *Arianna y Arianny* (*{{date}}*) 👑
 
-Hemos reservado *{{pases}} {{palabraPases}}* {{paraQuien}} en la *Mesa #{{mesa}}*.
-📌 *Nota:* {{notaPases}}
+Hemos reservado *{{passes}} {{passesWord}}* {{forWhom}} en la *Mesa #{{table}}*.
+📌 *Nota:* {{passesNote}}
 
-{{abrirInvitacion}} invitación personalizada para descubrir la historia, el lugar, los horarios, el código de vestimenta y confirmar {{suTu}} asistencia antes del *{{fechaLimite}}*:
-{{enlace}}
+{{openInvite}} invitación personalizada para descubrir la historia, el lugar, los horarios, el código de vestimenta y confirmar {{possessive}} asistencia antes del *{{rsvpDeadline}}*:
+{{link}}
 
-{{esperamos}} para vivir juntos esta noche mágica!
+{{closingGreeting}} para vivir juntos esta noche mágica!

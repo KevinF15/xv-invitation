@@ -1,19 +1,18 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import SplashScreen from "../sections/splash-screen/SplashScreen.astro";
-import AudioControl from "../sections/audio-control/AudioControl.astro";
-import HeroBook from "../sections/01-hero/HeroBook.astro";
-import StoryBook from "../sections/02-story-book/StoryBook.astro";
-import DateCountdown from "../sections/03-date-countdown/DateCountdown.astro";
-import LocationScroll from "../sections/04-location/LocationScroll.astro";
-import PartyDetails from "../sections/05-party-details/PartyDetails.astro";
-import VipPassGallery from "../sections/06-vip-pass-gallery/VipPassGallery.astro";
-import SharedAlbum from "../sections/07-shared-album/SharedAlbum.astro";
-import { Sparkle } from "@lucide/astro";
-import { eventConfig } from "../config/event";
+import InvitationLayout from "@layouts/InvitationLayout.astro";
+import SplashScreen from "@features/splash-screen/SplashScreen.astro";
+import AudioControl from "@features/audio-control/AudioControl.astro";
+import HeroBook from "@sections/01-hero/HeroBook.astro";
+import StoryBook from "@sections/02-story-book/StoryBook.astro";
+import DateCountdown from "@sections/03-date-countdown/DateCountdown.astro";
+import LocationScroll from "@sections/04-location/LocationScroll.astro";
+import PartyDetails from "@sections/05-party-details/PartyDetails.astro";
+import VipPassSection from "@sections/06-vip-pass/VipPassSection.astro";
+import SharedAlbum from "@sections/07-shared-album/SharedAlbum.astro";
+import ClosingFooter from "@sections/08-closing-footer/ClosingFooter.astro";
 ---
 
-<Layout>
+<InvitationLayout>
 	<SplashScreen />
 	<AudioControl />
 	<HeroBook />
@@ -23,58 +22,16 @@ import { eventConfig } from "../config/event";
 		<DateCountdown />
 		<LocationScroll />
 		<PartyDetails />
-		<VipPassGallery />
+		<VipPassSection />
 		<SharedAlbum />
-
-		<footer class="closing-footer reveal-card">
-			<div class="closing-footer__divider" aria-hidden="true">
-				<span class="closing-footer__line"></span>
-				<Sparkle size={14} fill="currentColor" stroke-width={1.5} aria-hidden="true" />
-				<span class="closing-footer__line"></span>
-			</div>
-			<p class="closing-footer__title text-royal-gradient">
-				¡Te Esperamos!
-			</p>
-			<p class="closing-footer__signature text-shadow-soft">
-				Con cariño,<br />{eventConfig.parents}.
-			</p>
-		</footer>
+		<ClosingFooter />
 	</div>
 
 	<script>
-		import { animate, inView } from "motion";
-		import { expandShortInviteUrl } from "../utils/invite-link";
+		import { expandShortInviteUrl } from "@shared/utils/invite-link";
+		import { bootstrapRevealAnimations } from "@shared/utils/reveal-animations";
 
 		expandShortInviteUrl();
-
-		function initRevealAnimations() {
-			const cards = document.querySelectorAll<HTMLElement>(".reveal-card");
-			if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-				cards.forEach((card) => {
-					card.style.opacity = "1";
-					card.style.transform = "none";
-				});
-				return;
-			}
-
-			cards.forEach((card) => {
-				card.style.opacity = "0";
-				card.style.transform = "translateY(22px)";
-			});
-
-			inView(".reveal-card", (element) => {
-				animate(
-					element,
-					{ opacity: [0, 1], y: [22, 0] },
-					{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }
-				);
-			});
-		}
-
-		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", initRevealAnimations);
-		} else {
-			initRevealAnimations();
-		}
+		bootstrapRevealAnimations();
 	</script>
-</Layout>
+</InvitationLayout>

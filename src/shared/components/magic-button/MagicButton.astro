@@ -1,0 +1,104 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { GOLD_SPARKLES, SILVER_SPARKLES } from "./sparkles";
+import "./styles/magic-button.css";
+
+interface Props {
+	id?: string;
+	type?: "button" | "submit" | "reset";
+	href?: string;
+	target?: string;
+	rel?: string;
+	image: ImageMetadata;
+	alt?: string;
+	width?: number;
+	sparkles?: boolean;
+	loading?: "eager" | "lazy";
+	disabled?: boolean;
+	class?: string;
+}
+
+const {
+	id,
+	type = "button",
+	href,
+	target,
+	rel,
+	image,
+	alt = "",
+	width = 960,
+	sparkles = true,
+	loading = "eager",
+	disabled = false,
+	class: className = "",
+} = Astro.props;
+
+const optimizedImage = await getImage({
+	src: image,
+	width,
+	format: "webp",
+	quality: 90,
+});
+
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+	id={id}
+	type={href ? undefined : type}
+	href={disabled ? undefined : href}
+	target={disabled ? undefined : target}
+	rel={disabled ? undefined : rel}
+	disabled={href ? undefined : disabled}
+	aria-disabled={disabled ? "true" : undefined}
+	class:list={[
+		"magic-btn relative inline-grid place-items-center min-h-[44px] p-0 border-0 bg-transparent cursor-pointer no-underline select-none overflow-visible",
+		className,
+	]}
+>
+	<img
+		class="magic-btn__img w-full h-auto block pointer-events-none"
+		src={optimizedImage.src}
+		width={optimizedImage.attributes.width}
+		height={optimizedImage.attributes.height}
+		alt={alt}
+		aria-hidden={alt === "" ? "true" : undefined}
+		loading={loading}
+		decoding={loading === "lazy" ? "async" : "sync"}
+	/>
+
+	<span
+		class="magic-btn__shimmer-mask relative w-full h-full overflow-hidden pointer-events-none"
+		aria-hidden="true"
+		style={`mask-image: url('${optimizedImage.src}'); -webkit-mask-image: url('${optimizedImage.src}');`}
+	>
+		<span class="magic-btn__sweep-zone magic-btn__sweep-zone--gold absolute inset-0 overflow-hidden pointer-events-none">
+			<span class="magic-btn__beam magic-btn__beam--gold"></span>
+		</span>
+		<span class="magic-btn__sweep-zone magic-btn__sweep-zone--silver absolute inset-0 overflow-hidden pointer-events-none">
+			<span class="magic-btn__beam magic-btn__beam--silver"></span>
+		</span>
+	</span>
+
+	{sparkles && !disabled && (
+		<span class="magic-btn__sparkles absolute inset-0 overflow-visible pointer-events-none z-[3]" aria-hidden="true">
+			{GOLD_SPARKLES.map((s) => (
+				<span
+					class="magic-btn__sparkle magic-btn__sparkle--gold"
+					style={`left: ${s.x}; top: ${s.y}; width: ${s.size}; height: ${s.size}; --dx: ${s.dx}; --dy: ${s.dy}; --delay: ${s.delay};`}
+				/>
+			))}
+			{SILVER_SPARKLES.map((s) => (
+				<span
+					class="magic-btn__sparkle magic-btn__sparkle--silver"
+					style={`left: ${s.x}; top: ${s.y}; width: ${s.size}; height: ${s.size}; --dx: ${s.dx}; --dy: ${s.dy}; --delay: ${s.delay};`}
+				/>
+			))}
+		</span>
+	)}
+
+	<span class="magic-btn__label relative z-[2] text-center font-display font-bold leading-[1.2] tracking-[0.04em] text-illuminated-ivory pointer-events-none">
+		<slot />
+	</span>
+</Tag>

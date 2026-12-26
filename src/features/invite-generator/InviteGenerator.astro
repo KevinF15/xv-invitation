@@ -1,0 +1,57 @@
+---
+import { eventConfig } from "@config/event";
+import PinGate from "./components/PinGate.astro";
+import InviteTopbar from "./components/InviteTopbar.astro";
+import InviteFormCard from "./components/InviteFormCard.astro";
+import InviteResultCard from "./components/InviteResultCard.astro";
+import "./styles/invite-tokens.css";
+import "./styles/invite-gate.css";
+import "./styles/invite-controls.css";
+import "./styles/invite-result.css";
+
+interface Props {
+	pinHash: string;
+	useOtpMode: boolean;
+	pinLength: number;
+}
+
+const { pinHash, useOtpMode, pinLength } = Astro.props;
+
+const tables = Array.from(
+	{ length: eventConfig.inviteGenerator.tableCount },
+	(_, index) => String(index + 1)
+);
+
+const initialPasses = Math.min(
+	eventConfig.inviteGenerator.maxPasses,
+	Math.max(eventConfig.inviteGenerator.minPasses, eventConfig.defaults.passes)
+);
+---
+
+<main
+	id="invite-generator-root"
+	class="invite-root w-full max-w-[480px] min-h-dvh mx-auto flex flex-col"
+	data-pin-hash={pinHash}
+	data-pin-mode={useOtpMode ? "otp" : "password"}
+	data-pin-length={useOtpMode ? String(pinLength) : ""}
+	data-min-passes={String(eventConfig.inviteGenerator.minPasses)}
+	data-max-passes={String(eventConfig.inviteGenerator.maxPasses)}
+	data-default-passes={String(eventConfig.defaults.passes)}
+	data-default-table={eventConfig.defaults.table}
+	data-event-date={eventConfig.dates.displayDate}
+	data-rsvp-deadline={eventConfig.rsvp.deadlineShort}
+>
+	<h1 class="sr-only">Crear Invitación — {eventConfig.twins.shortPair}</h1>
+
+	<PinGate useOtpMode={useOtpMode} pinLength={pinLength} />
+
+	<div id="generator-app" class="invite-app flex flex-col gap-[18px]" hidden>
+		<InviteTopbar />
+		<InviteFormCard initialPasses={initialPasses} tables={tables} />
+		<InviteResultCard />
+	</div>
+</main>
+
+<script>
+	import "./scripts/invite-generator.ts";
+</script>

@@ -1,0 +1,99 @@
+.invite-body {
+  --inv-font-ui: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --inv-bg: var(--color-night-void);
+  --inv-surface: var(--color-shell-obsidian);
+  --inv-field-bg: rgba(9, 5, 18, 0.72);
+  --inv-field-border: rgba(226, 232, 240, 0.24);
+  --inv-field-border-hover: rgba(245, 199, 103, 0.56);
+  --inv-gold: var(--color-rapunzel-gold);
+  --inv-gold-deep: var(--color-rapunzel-gold-deep);
+  --inv-sky: var(--color-alice-sky);
+  --inv-silver: var(--color-alice-silver);
+  --inv-ink: var(--color-alice-pearl);
+  --inv-ink-muted: rgba(226, 232, 240, 0.82);
+  --inv-ink-gold: var(--color-gilded-ink);
+  --inv-error: #fca5a5;
+  --inv-error-bg: rgba(127, 29, 29, 0.36);
+  --inv-error-border: rgba(248, 113, 113, 0.58);
+  --inv-success: #86efac;
+  --inv-success-bg: #065f46;
+  --inv-radius-control: 12px;
+  --inv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background-color: var(--inv-bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% 0%, rgba(155, 93, 229, 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 45% at 90% 100%, rgba(114, 221, 247, 0.14) 0%, transparent 70%),
+    linear-gradient(180deg, #0d0719 0%, var(--inv-bg) 100%);
+  font-family: var(--inv-font-ui);
+}
+
+.invite-root {
+  padding: max(24px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+}
+
+.invite-root [hidden] {
+  display: none !important;
+}
+
+/* Anti-FOUG for already-authenticated hosts */
+html.invite-unlocked #pin-gate {
+  display: none !important;
+}
+
+html.invite-unlocked #generator-app[hidden] {
+  display: flex !important;
+}
+
+.invite-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.invite-app.is-revealing,
+.invite-card.is-revealing {
+  animation: invitePanelReveal 180ms var(--inv-ease);
+}
+
+@keyframes invitePanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.invite-title {
+  color: var(--inv-gold);
+  text-wrap: balance;
+}
+
+.invite-subtitle,
+.invite-hint,
+.invite-gate__session-note {
+  color: var(--inv-ink-muted);
+}
+
+.invite-char-count {
+  color: var(--inv-gold);
+}
+
+.invite-error {
+  border: 1px solid var(--inv-error-border);
+  background-color: var(--inv-error-bg);
+  color: var(--inv-error);
+}
+
+.invite-error:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-app.is-revealing,
+  .invite-card.is-revealing {
+    animation: none;
+  }
+}

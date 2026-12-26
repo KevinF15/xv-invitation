@@ -1,124 +1,22 @@
 ---
-import { Image } from "astro:assets";
-import { MapPin } from "@lucide/astro";
-import pergaminoUbicacion from "../../assets/04_location_scroll.webp";
-import btnMapsImg from "../../assets/button/button_04_maps.png";
-import { eventConfig } from "../../config/event";
-import SectionHeader from "../../components/SectionHeader.astro";
-import MagicButton from "../../components/MagicButton.astro";
-import "./location.css";
-
-const isExternalMap = eventConfig.venue.mapsUrl !== "#";
-const isVenuePending = eventConfig.venue.name.startsWith("[");
-const venueName = isVenuePending
-	? "Salón por confirmar"
-	: eventConfig.venue.name;
-const venueAddress = eventConfig.venue.address.startsWith("[")
-	? "Pronto compartiremos la dirección exacta"
-	: eventConfig.venue.address;
+import SectionHeader from "@shared/components/section-header/SectionHeader.astro";
+import VenueScrollCard from "./components/VenueScrollCard.astro";
+import MapsAction from "./components/MapsAction.astro";
+import "./styles/location.css";
 ---
 
 <section
-	id="seccion-ubicacion"
-	class="location-section py-10"
-	aria-labelledby="seccion-ubicacion-heading"
+	id="location-section"
+	class="relative w-full py-10"
+	aria-labelledby="location-section-heading"
 >
 	<div class="px-4">
 		<SectionHeader
-			id="seccion-ubicacion-heading"
+			id="location-section-heading"
 			title="El Reino de la Celebración"
 		/>
 	</div>
 
-	<div class="pergamino-stage">
-		<div class="pergamino-container reveal-card">
-			<Image
-				src={pergaminoUbicacion}
-				width={900}
-				format="webp"
-				quality={86}
-				loading="lazy"
-				decoding="async"
-				alt=""
-				aria-hidden="true"
-				class="pergamino-img w-full h-auto block select-none pointer-events-none"
-			/>
-
-			<div class="pergamino-overlay">
-				<div class="pergamino-venue-box">
-					<p class="pergamino-venue-lead">Se celebrará en el</p>
-					<h3 class="pergamino-venue-name">{venueName}</h3>
-					<address class="pergamino-venue-address">
-						{venueAddress}
-					</address>
-				</div>
-
-				<dl class="pergamino-schedule">
-					<div class="pergamino-schedule-col">
-						<dt class="pergamino-schedule-label">Recepción</dt>
-						<dd class="pergamino-schedule-time">
-							{eventConfig.dates.receptionRange}
-						</dd>
-					</div>
-					<div class="pergamino-schedule-col">
-						<dt class="pergamino-schedule-label">Gran Entrada</dt>
-						<dd class="pergamino-schedule-time">
-							<time datetime="20:30">
-								{eventConfig.dates.entranceHour}
-							</time>
-						</dd>
-					</div>
-				</dl>
-
-				<p class="pergamino-note">
-					El acceso al salón será durante el horario de recepción,
-					para que a las {eventConfig.dates.entranceHour} recibamos
-					juntos a las quinceañeras en su gran entrada.
-				</p>
-			</div>
-		</div>
-	</div>
-
-	<div class="location-cta-wrap px-4 mt-3 reveal-card">
-		{isExternalMap ? (
-			<MagicButton
-				href={eventConfig.venue.mapsUrl}
-				target="_blank"
-				rel="noopener noreferrer"
-				image={btnMapsImg}
-				width={720}
-				loading="lazy"
-				class="location-maps-magic"
-			>
-				<span class="location-maps-content">
-					<span>Ver en Google Maps</span>
-					<span class="sr-only"> (se abre en una nueva pestaña)</span>
-				</span>
-			</MagicButton>
-		) : (
-			<>
-				<MagicButton
-					type="button"
-					disabled={true}
-					sparkles={false}
-					image={btnMapsImg}
-					width={720}
-					loading="lazy"
-					class="location-maps-magic"
-				>
-					<span class="location-maps-content">
-						<MapPin
-							class="size-5 shrink-0"
-							stroke-width={2}
-							aria-hidden="true"
-						/>
-						<span>Google Maps próximamente</span>
-					</span>
-				</MagicButton>
-				<p class="location-maps-pending-note text-shadow-soft">
-					El enlace se activará al confirmar el salón.
-				</p>
-			</>
-		)}
-	</div>
+	<VenueScrollCard />
+	<MapsAction />
 </section>

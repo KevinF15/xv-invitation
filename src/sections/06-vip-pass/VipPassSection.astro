@@ -1,0 +1,31 @@
+---
+import { eventConfig } from "@config/event";
+import SectionHeader from "@shared/components/section-header/SectionHeader.astro";
+import VipPassCard from "./components/VipPassCard.astro";
+import VipPassActions from "./components/VipPassActions.astro";
+import "./styles/vip-pass.css";
+---
+
+<section
+	id="vip-pass-section"
+	class="relative w-full py-10"
+	aria-labelledby="vip-pass-section-heading"
+	data-default-guest={eventConfig.defaults.guest}
+	data-default-passes={String(eventConfig.defaults.passes)}
+	data-default-table={eventConfig.defaults.table}
+	data-event-date={eventConfig.dates.displayDate}
+	data-whatsapp-phone={eventConfig.rsvp.whatsappPhone}
+>
+	<div class="px-4">
+		<SectionHeader id="vip-pass-section-heading" title="Tu Pase Real" />
+	</div>
+
+	<div class="reveal-card">
+		<VipPassCard />
+		<VipPassActions />
+	</div>
+</section>
+
+<script>
+	import "./scripts/vip-pass.ts";
+</script>

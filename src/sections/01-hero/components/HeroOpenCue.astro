@@ -1,0 +1,27 @@
+---
+import { Sparkle } from "@lucide/astro";
+---
+
+<button
+	id="hero-open-btn"
+	type="button"
+	class="hero-open-cue relative z-[2] inline-flex items-center justify-center gap-2.5 min-h-[44px] px-4 py-2.5 mt-1.5 bg-transparent border-0 cursor-pointer select-none"
+>
+	<Sparkle
+		size={12}
+		fill="currentColor"
+		stroke-width={1.5}
+		class="hero-open-cue__spark shrink-0 text-rapunzel-gold"
+		aria-hidden="true"
+	/>
+	<span class="hero-open-cue__text font-serif italic font-semibold tracking-[0.03em] leading-[1.2]">
+		Toca el libro para abrir la historia
+	</span>
+	<Sparkle
+		size={12}
+		fill="currentColor"
+		stroke-width={1.5}
+		class="hero-open-cue__spark hero-open-cue__spark--right shrink-0 text-alice-silver"
+		aria-hidden="true"
+	/>
+</button>

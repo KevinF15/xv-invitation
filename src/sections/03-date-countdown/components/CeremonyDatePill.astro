@@ -1,0 +1,14 @@
+---
+import { eventConfig } from "@config/event";
+---
+
+<div class="reveal-card flex justify-center mb-1.5">
+	<div class="date-ceremony-pill inline-flex flex-col items-center gap-0.5 px-[18px] py-[9px] rounded-[18px] text-center">
+		<time datetime={eventConfig.dates.receptionISO} class="date-ceremony-main font-serif font-bold leading-[1.2] text-illuminated-ivory">
+			{eventConfig.dates.displayDate}
+		</time>
+		<p class="date-ceremony-hours font-serif italic font-semibold leading-[1.25] text-alice-silver">
+			Recepción {eventConfig.dates.receptionStart} <span aria-hidden="true">·</span> Gran entrada {eventConfig.dates.entranceHour}
+		</p>
+	</div>
+</div>

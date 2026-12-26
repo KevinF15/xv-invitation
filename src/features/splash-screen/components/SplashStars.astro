@@ -1,0 +1,9 @@
+---
+const starIndices = [1, 2, 3, 4, 5, 6, 7, 8];
+---
+
+<div class="splash-stars absolute inset-0 pointer-events-none z-[1]" aria-hidden="true">
+	{starIndices.map((idx) => (
+		<span class={`splash-star splash-star--${idx}`}></span>
+	))}
+</div>
