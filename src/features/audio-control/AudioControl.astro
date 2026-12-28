@@ -1,30 +1,122 @@
 ---
-import { Music } from "@lucide/astro";
+import { Check, Music } from "@lucide/astro";
 import { eventConfig } from "@config/event";
 import "./styles/audio-control.css";
 ---
 
 <div
 	id="audio-control-container"
-	class="audio-control-container is-hidden fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] px-3.5 flex justify-end pointer-events-none z-50"
-	aria-live="polite"
+	class="audio-control-container is-visible fixed left-1/2 w-full max-w-[480px] px-3.5 flex justify-end pointer-events-none z-50"
 >
-	<button
-		id="audio-toggle-btn"
-		type="button"
-		class="audio-toggle-btn pointer-events-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-[15px] py-[10px] rounded-full text-alice-pearl font-serif text-[0.9rem] font-bold tracking-[0.03em] cursor-pointer"
-		aria-label="Alternar música de fondo"
-		aria-pressed="false"
-	>
-		<span class="audio-icon" aria-hidden="true">
-			<Music class="size-3.5" stroke-width={1.8} aria-hidden="true" />
-		</span>
-		<span id="audio-status-label">Música: OFF</span>
-	</button>
+	<div class="relative pointer-events-auto">
+		<button
+			id="audio-toggle-btn"
+			type="button"
+			class="audio-toggle-btn relative w-12 h-12 p-0 rounded-full inline-flex items-center justify-center cursor-pointer"
+			aria-label="Activar música de fondo"
+			aria-pressed="false"
+			aria-expanded="false"
+			aria-controls="audio-track-menu"
+			title="Toca para activar o pausar · Mantén presionado para cambiar melodía"
+		>
+			<!-- Radial press-and-hold progress ring -->
+			<svg
+				class="audio-hold-ring absolute -inset-[2px] w-[52px] h-[52px] pointer-events-none"
+				viewBox="0 0 48 48"
+				fill="none"
+				aria-hidden="true"
+			>
+				<circle
+					class="audio-hold-ring__circle"
+					cx="24"
+					cy="24"
+					r="22.5"
+					stroke="url(#audioHoldRingGrad)"
+					stroke-width="2"
+					stroke-linecap="round"
+					transform="rotate(-90 24 24)"
+				/>
+				<defs>
+					<linearGradient id="audioHoldRingGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+						<stop offset="0%" stop-color="#f5c767" />
+						<stop offset="100%" stop-color="#72ddf7" />
+					</linearGradient>
+				</defs>
+			</svg>
 
-	<audio id="xv-bg-audio" loop preload="none">
-		<source src={eventConfig.audio.src} type="audio/mpeg" />
-	</audio>
+			<!-- OFF state: clean musical note without harsh slash -->
+			<span class="audio-note-icon absolute inline-flex items-center justify-center" aria-hidden="true">
+				<Music class="size-[19px]" stroke-width={1.9} />
+			</span>
+
+			<!-- ON state: 3 animated bimetallic equalizer bars -->
+			<span class="audio-eq absolute inline-flex items-end justify-center gap-[3px] h-[16px]" aria-hidden="true">
+				<span class="audio-eq__bar audio-eq__bar--1"></span>
+				<span class="audio-eq__bar audio-eq__bar--2"></span>
+				<span class="audio-eq__bar audio-eq__bar--3"></span>
+			</span>
+
+			<!-- Subtle twin-dot long-press hint (gold + sky) -->
+			<span class="audio-hold-pip absolute bottom-[5px] left-1/2 -translate-x-1/2 inline-flex items-center gap-[3px] pointer-events-none" aria-hidden="true">
+				<span class="w-[3px] h-[3px] rounded-full bg-[#f5c767]"></span>
+				<span class="w-[3px] h-[3px] rounded-full bg-[#72ddf7]"></span>
+			</span>
+		</button>
+
+		<div
+			id="audio-track-menu"
+			role="menu"
+			aria-labelledby="audio-track-menu-heading"
+			hidden
+			class="audio-track-menu absolute top-full right-0 mt-2.5 w-[220px] rounded-2xl p-2 z-50"
+		>
+			<p
+				id="audio-track-menu-heading"
+				role="presentation"
+				class="px-2.5 pt-1 pb-1.5 font-serif italic text-[0.8rem] text-[rgba(248,250,252,0.78)]"
+			>
+				Elige la melodía
+			</p>
+			<div class="flex flex-col gap-1">
+				{eventConfig.audio.tracks.map((track, index) => (
+					<button
+						type="button"
+						role="menuitemradio"
+						tabindex="-1"
+						aria-checked={index === 0 ? "true" : "false"}
+						data-track-id={track.id}
+						data-track-src={track.src}
+						data-track-label={`${track.label}: ${track.subtitle}`}
+						class:list={[
+							"audio-track-option w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left cursor-pointer",
+							track.tone === "sky" ? "is-sky" : "is-gold",
+							index === 0 && "is-selected",
+						]}
+					>
+						<span class="flex flex-col">
+							<span class="font-serif text-[0.9rem] font-bold leading-tight text-alice-pearl">
+								{track.label}
+							</span>
+							<span class="font-serif italic text-[0.8rem] leading-tight text-[rgba(248,250,252,0.74)]">
+								{track.subtitle}
+							</span>
+						</span>
+						<Check class="audio-track-option__check size-4 shrink-0" stroke-width={2.2} aria-hidden="true" />
+					</button>
+				))}
+			</div>
+		</div>
+	</div>
+
+	<span
+		id="audio-live-status"
+		class="sr-only"
+		role="status"
+		aria-live="polite"
+		aria-atomic="true"
+	></span>
+
+	<audio id="xv-bg-audio" loop preload="auto" src={eventConfig.audio.src}></audio>
 </div>
 
 <script>

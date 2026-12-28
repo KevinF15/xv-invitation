@@ -71,7 +71,23 @@ export const eventConfig: EventConfig = {
     qrImageUrl: null,
   },
   audio: {
-    src: "/assets/music.mp3",
+    src: "/assets/music/track-1.mp3",
+    tracks: [
+      {
+        id: "track-1",
+        label: "Melodía 1",
+        subtitle: "Reino de Luces",
+        src: "/assets/music/track-1.mp3",
+        tone: "gold",
+      },
+      {
+        id: "track-2",
+        label: "Melodía 2",
+        subtitle: "País de los Sueños",
+        src: "/assets/music/track-2.mp3",
+        tone: "sky",
+      },
+    ],
   },
   defaults: {
     guest: "Invitado Especial",

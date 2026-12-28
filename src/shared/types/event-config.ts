@@ -4,6 +4,14 @@ export interface TwinIdentity {
   full: string;
 }
 
+export interface AudioTrack {
+  id: string;
+  label: string;
+  subtitle: string;
+  src: string;
+  tone: "gold" | "sky";
+}
+
 export interface EventConfig {
   twins: {
     first: TwinIdentity;
@@ -44,6 +52,7 @@ export interface EventConfig {
   };
   audio: {
     src: string;
+    tracks: AudioTrack[];
   };
   defaults: {
     guest: string;

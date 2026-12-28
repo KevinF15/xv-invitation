@@ -382,7 +382,7 @@ html.has-book-3d body:not(.book-locked) .story-sticky-viewport.is-dragging {
 }
 
 .story-skip-btn {
-  top: max(14px, env(safe-area-inset-top, 0px) + 10px);
+  top: max(18px, env(safe-area-inset-top, 0px) + 14px);
   background: rgba(19, 11, 36, 0.58);
   border: 1px solid rgba(245, 199, 103, 0.32);
   color: rgba(248, 250, 252, 0.92);
