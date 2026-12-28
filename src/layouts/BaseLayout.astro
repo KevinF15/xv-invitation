@@ -3,6 +3,10 @@ interface Props {
 	title: string;
 	description?: string;
 	robots?: string;
+	siteName?: string;
+	ogImage?: string;
+	ogImageAlt?: string;
+	ogLocale?: string;
 	includeGeneratorMeta?: boolean;
 	includeOpenGraph?: boolean;
 	bodyClass?: string;
@@ -11,33 +15,67 @@ interface Props {
 const {
 	title,
 	description,
-	robots,
+	robots = "noindex, nofollow, noarchive",
+	siteName,
+	ogImage,
+	ogImageAlt,
+	ogLocale = "es_VE",
 	includeGeneratorMeta = false,
 	includeOpenGraph = false,
 	bodyClass,
 } = Astro.props;
+
+const siteBase = Astro.site ?? Astro.url;
+const ogUrl = new URL(Astro.url.pathname, siteBase).toString();
+const ogImageUrl = ogImage ? new URL(ogImage, siteBase).toString() : undefined;
+const twitterCard = ogImageUrl ? "summary_large_image" : "summary";
 ---
 
 <!doctype html>
 <html lang="es">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<meta
 			name="viewport"
 			content="width=device-width, initial-scale=1.0, viewport-fit=cover"
 		/>
 		{includeGeneratorMeta && <meta name="generator" content={Astro.generator} />}
-		{robots && <meta name="robots" content={robots} />}
+		<meta name="robots" content={robots} />
+		<meta name="googlebot" content={robots} />
 		<meta name="theme-color" content="#2D1446" />
 		<title>{title}</title>
 		{description && <meta name="description" content={description} />}
 		{includeOpenGraph && (
 			<>
+				{siteName && <meta property="og:site_name" content={siteName} />}
+				<meta property="og:locale" content={ogLocale} />
+				<meta property="og:type" content="website" />
+				<meta property="og:url" content={ogUrl} />
 				<meta property="og:title" content={title} />
 				{description && <meta property="og:description" content={description} />}
-				<meta property="og:type" content="website" />
+				{ogImageUrl && (
+					<>
+						<meta property="og:image" content={ogImageUrl} />
+						<meta property="og:image:secure_url" content={ogImageUrl} />
+						<meta property="og:image:type" content="image/jpeg" />
+						<meta property="og:image:width" content="1200" />
+						<meta property="og:image:height" content="630" />
+						{ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+					</>
+				)}
+				<meta name="twitter:card" content={twitterCard} />
+				<meta name="twitter:title" content={title} />
+				{description && <meta name="twitter:description" content={description} />}
+				{ogImageUrl && (
+					<>
+						<meta name="twitter:image" content={ogImageUrl} />
+						{ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
+					</>
+				)}
 			</>
 		)}
 		<link rel="preconnect" href="https://fonts.googleapis.com" />

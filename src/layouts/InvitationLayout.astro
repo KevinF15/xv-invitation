@@ -12,13 +12,16 @@ interface Props {
 
 const {
 	title = `Nuestros XV Años — ${eventConfig.twins.shortPair}`,
-	description = `Invitación digital interactiva a los XV Años de ${eventConfig.twins.first.full} y ${eventConfig.twins.second.full}. ${eventConfig.dates.displayDate}.`,
+	description = `Te invitamos a celebrar los XV Años de ${eventConfig.twins.first.display} y ${eventConfig.twins.second.display}. ${eventConfig.dates.displayDate} · ${eventConfig.venue.name}.`,
 } = Astro.props;
 ---
 
 <BaseLayout
 	title={title}
 	description={description}
+	siteName={`XV Años — ${eventConfig.twins.shortPair}`}
+	ogImage="/og-image.jpg"
+	ogImageAlt={`Escudo real de los XV Años de ${eventConfig.twins.shortPair}`}
 	includeGeneratorMeta={true}
 	includeOpenGraph={true}
 	bodyClass="book-locked is-loading"

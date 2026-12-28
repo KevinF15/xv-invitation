@@ -1,0 +1,5 @@
+# Search indexing is disabled via <meta name="robots" content="noindex, nofollow, noarchive">
+# and the X-Robots-Tag HTTP header so search crawlers can read the noindex directive
+# and messaging apps (WhatsApp, Telegram, iMessage) can still fetch Open Graph previews.
+User-agent: *
+Disallow: /invitar
