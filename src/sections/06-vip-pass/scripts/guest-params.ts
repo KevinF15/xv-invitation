@@ -1,3 +1,5 @@
+import { decodeInviteToken } from "@shared/utils/invite-link";
+
 export interface ResolvedGuestParams {
   guest: string;
   passesNumber: number;
@@ -12,17 +14,19 @@ export function resolveGuestParams(
 ): ResolvedGuestParams {
   const params = new URLSearchParams(search);
   // Query parameter keys remain in Spanish for backwards compatibility with shared links
+  const rawToken = params.get("p")?.trim();
+  const decodedToken = rawToken ? decodeInviteToken(rawToken) : null;
   const rawGuest = params.get("invitado")?.trim();
   const rawPasses = params.get("pases")?.trim();
   const rawTable = params.get("mesa")?.trim();
 
-  const guest = rawGuest || defaults.guest;
+  const guest = rawGuest || decodedToken?.guest || defaults.guest;
   const parsedPasses = Number(rawPasses);
   const passesNumber =
     rawPasses && Number.isFinite(parsedPasses) && parsedPasses > 0
       ? Math.floor(parsedPasses)
-      : Number(defaults.passes);
-  const table = rawTable || defaults.table;
+      : (decodedToken?.passes ?? Number(defaults.passes));
+  const table = rawTable || decodedToken?.table || defaults.table;
 
   return {
     guest,

@@ -1,5 +1,6 @@
 import { eventConfig } from "@config/event";
 import { onDomReady } from "@shared/utils/dom";
+import { expandShortInviteUrl } from "@shared/utils/invite-link";
 import { buildRsvpWhatsAppUrl, resolveGuestParams } from "./guest-params";
 import { exportPassPdfBlob, type VipPassData } from "./vip-pass-canvas";
 
@@ -23,35 +24,49 @@ function initVipPass(): void {
 
   const eventDate = section.dataset.eventDate || eventConfig.dates.displayDate;
   const whatsappPhone = section.dataset.whatsappPhone || eventConfig.rsvp.whatsappPhone;
-
-  const resolved = resolveGuestParams(window.location.search, {
+  const defaults = {
     guest: section.dataset.defaultGuest || eventConfig.defaults.guest,
     passes: section.dataset.defaultPasses || String(eventConfig.defaults.passes),
     table: section.dataset.defaultTable || eventConfig.defaults.table,
-  });
-
-  guestNameEl.textContent = resolved.guest;
-
-  // Safe DOM construction without innerHTML so the count stands out in Cinzel Decorative
-  guestsCountEl.textContent = "";
-  const countStrong = document.createElement("strong");
-  countStrong.className = "vip-pass-count-num";
-  countStrong.textContent = String(resolved.passesNumber);
-  guestsCountEl.append("Válido para ", countStrong, ` ${resolved.passesWord}`);
-
-  tableNumberEl.textContent = `MESA #${resolved.table.toUpperCase()}`;
-  whatsappBtn.href = buildRsvpWhatsAppUrl(whatsappPhone, eventDate, resolved);
-
+  };
   const textureUrl = passElement?.dataset.passTexture;
-  const passData: VipPassData | null = textureUrl
-    ? {
-        guest: resolved.guest,
-        passesNumber: resolved.passesNumber,
-        table: resolved.table,
-        textureUrl,
-        eventDate,
-      }
-    : null;
+  let currentPassData: VipPassData | null = null;
+
+  const syncGuestPass = () => {
+    expandShortInviteUrl();
+
+    const resolved = resolveGuestParams(window.location.search, defaults);
+
+    guestNameEl.textContent = resolved.guest;
+
+    // Safe DOM construction without innerHTML so the count stands out in Cinzel Decorative
+    guestsCountEl.textContent = "";
+    const countStrong = document.createElement("strong");
+    countStrong.className = "vip-pass-count-num";
+    countStrong.textContent = String(resolved.passesNumber);
+    guestsCountEl.append("Válido para ", countStrong, ` ${resolved.passesWord}`);
+
+    tableNumberEl.textContent = `MESA #${resolved.table.toUpperCase()}`;
+    whatsappBtn.href = buildRsvpWhatsAppUrl(whatsappPhone, eventDate, resolved);
+
+    currentPassData = textureUrl
+      ? {
+          guest: resolved.guest,
+          passesNumber: resolved.passesNumber,
+          table: resolved.table,
+          textureUrl,
+          eventDate,
+        }
+      : null;
+  };
+
+  syncGuestPass();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      syncGuestPass();
+    }
+  });
+  window.addEventListener("popstate", syncGuestPass);
 
   if (downloadBtn && passElement) {
     downloadBtn.addEventListener("click", async () => {
@@ -67,7 +82,7 @@ function initVipPass(): void {
       let objectUrl: string | null = null;
       try {
         // Export directly via native high-res Canvas + PDF 1.4 writer
-        const pdfBlob = passData ? await exportPassPdfBlob(passData) : null;
+        const pdfBlob = currentPassData ? await exportPassPdfBlob(currentPassData) : null;
         if (!pdfBlob) {
           throw new Error("Could not generate PDF blob");
         }

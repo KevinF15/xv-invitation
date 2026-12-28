@@ -156,7 +156,11 @@ export function expandShortInviteUrl(): InvitePayload | null {
   }
 
   const expanded = buildExpandedInviteUrl(currentUrl, payload);
-  window.history.replaceState(null, "", expanded);
+  try {
+    window.history.replaceState(null, "", expanded);
+  } catch {
+    // Ignore history errors in restricted WebViews
+  }
   return payload;
 }
 
