@@ -42,3 +42,41 @@ export function getReadingCameraPose(
   const centerY = lerp(0.04, 0.02, hT);
   return { x: centerX, y: centerY, z: baseZ + midPullback };
 }
+
+export function getBabiesPageCameraPose(
+  camera: THREE.PerspectiveCamera,
+  viewH: number
+): { x: number; y: number; z: number } {
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const halfTanV = Math.tan(vFov / 2);
+  const halfTanH = halfTanV * camera.aspect;
+
+  const hT = clamp01((viewH - 600) / 160);
+  const widthFill = lerp(0.93, 0.96, hT);
+  const heightFill = lerp(0.66, 0.7, hT);
+
+  const zForWidth = (PAGE_W * 0.51) / (halfTanH * widthFill);
+  const zForHeight = (PAGE_H * 0.54) / (halfTanV * heightFill);
+  const baseZ = Math.max(zForWidth, zForHeight, 4.7);
+
+  return { x: PAGE_W * 0.45, y: lerp(-0.1, -0.06, hT), z: baseZ };
+}
+
+export function getDoubleSpreadCameraPose(
+  camera: THREE.PerspectiveCamera,
+  viewH: number
+): { x: number; y: number; z: number } {
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const halfTanV = Math.tan(vFov / 2);
+  const halfTanH = halfTanV * camera.aspect;
+
+  const hT = clamp01((viewH - 600) / 160);
+  const heightFill = lerp(0.8, 0.84, hT);
+
+  // Frame both open pages nearly edge-to-edge with subtle 3D low-angle perspective
+  const zForWidth = (PAGE_W * 0.995) / (halfTanH * 0.99);
+  const zForHeight = (PAGE_H * 0.52) / (halfTanV * heightFill);
+  const z = Math.max(zForWidth, zForHeight, 4.6);
+
+  return { x: 0, y: lerp(-0.14, -0.1, hT), z };
+}

@@ -1,3 +1,4 @@
+import { onAppEvent } from "@shared/types/events";
 import { onDomReady, prefersReducedMotion } from "@shared/utils/dom";
 import {
   createWebGLLifecycle,
@@ -19,6 +20,10 @@ function initStoryBook(): void {
   let activeCanvas = document.getElementById("book-3d-canvas") as HTMLCanvasElement | null;
   const track = document.getElementById("story-book-track");
   const scrollHint = document.getElementById("story-scroll-hint");
+  const prevBtn = document.getElementById("story-prev-btn") as HTMLButtonElement | null;
+  const nextBtn = document.getElementById("story-next-btn") as HTMLButtonElement | null;
+  const swipeCoach = document.getElementById("story-swipe-coach");
+  const scrollDownCoach = document.getElementById("story-scroll-down-coach") as HTMLButtonElement | null;
   const dotButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-story-stop]")
   );
@@ -38,6 +43,67 @@ function initStoryBook(): void {
   let rebuildAttempts = 0;
   let isSectionIntersecting = true;
   let observerAttached = false;
+  let activeStopIndex = 0;
+  let hasInteracted = false;
+  let coachShowTimer = 0;
+  let coachAutoHideTimer = 0;
+  let isScrollCoachVisible = false;
+  let scrollCoachHideTimer = 0;
+
+  const setScrollDownCoachVisible = (visible: boolean) => {
+    if (!scrollDownCoach) return;
+    const shouldShow = visible && !document.body.classList.contains("book-locked");
+    if (shouldShow === isScrollCoachVisible) return;
+    isScrollCoachVisible = shouldShow;
+    window.clearTimeout(scrollCoachHideTimer);
+    if (shouldShow) {
+      scrollDownCoach.hidden = false;
+      window.requestAnimationFrame(() => {
+        if (isScrollCoachVisible) {
+          scrollDownCoach.classList.add("is-visible");
+        }
+      });
+    } else {
+      scrollDownCoach.classList.remove("is-visible");
+      scrollCoachHideTimer = window.setTimeout(() => {
+        if (!isScrollCoachVisible) {
+          scrollDownCoach.hidden = true;
+        }
+      }, 320);
+    }
+  };
+
+  const dismissSwipeCoach = () => {
+    if (hasInteracted) return;
+    hasInteracted = true;
+    window.clearTimeout(coachShowTimer);
+    window.clearTimeout(coachAutoHideTimer);
+    if (!swipeCoach) return;
+    swipeCoach.classList.remove("is-visible");
+    window.setTimeout(() => {
+      if (hasInteracted) {
+        swipeCoach.hidden = true;
+      }
+    }, 320);
+  };
+
+  onAppEvent("xv:story-revealed", () => {
+    if (reducedMotion || hasInteracted || !swipeCoach || currentProgress >= 0.08) return;
+    coachShowTimer = window.setTimeout(() => {
+      if (hasInteracted || currentProgress >= 0.08 || document.body.classList.contains("book-locked")) {
+        return;
+      }
+      swipeCoach.hidden = false;
+      window.requestAnimationFrame(() => {
+        if (!hasInteracted) {
+          swipeCoach.classList.add("is-visible");
+        }
+      });
+      coachAutoHideTimer = window.setTimeout(() => {
+        dismissSwipeCoach();
+      }, 7500);
+    }, 850);
+  });
 
   const deactivate3D = () => {
     is3DActive = false;
@@ -49,6 +115,9 @@ function initStoryBook(): void {
   window.__xvBook3D = {
     isReady: () => is3DActive && book3D !== null,
     open: () => (book3D ? book3D.open() : Promise.resolve()),
+    skipOpening: () => {
+      book3D?.skipOpening();
+    },
     revealInk: () => (book3D ? book3D.revealInk() : Promise.resolve()),
     snapToReading: (progress: number) => {
       book3D?.snapToReading(progress);
@@ -65,6 +134,12 @@ function initStoryBook(): void {
 
   const updateMarkersUI = (progress: number) => {
     const activeStop = getNearestStoryStop(progress);
+    activeStopIndex = activeStop;
+
+    if (progress > 0.08 && !hasInteracted) {
+      dismissSwipeCoach();
+    }
+
     dotButtons.forEach((btn, idx) => {
       const isActive = idx === activeStop;
       btn.classList.toggle("is-active", isActive);
@@ -75,12 +150,27 @@ function initStoryBook(): void {
       }
     });
 
-    if (scrollHint) {
-      scrollHint.textContent =
-        activeStop === STORY_STOP_COUNT - 1
-          ? "Sigue bajando para descubrir la fecha mágica"
-          : "Desliza o pasa la página para continuar";
+    const isLast = activeStop === STORY_STOP_COUNT - 1;
+    const isSkyTone = activeStop >= 2;
+
+    if (prevBtn) {
+      prevBtn.disabled = activeStop <= 0;
+      prevBtn.classList.toggle("is-gold", !isSkyTone);
+      prevBtn.classList.toggle("is-sky", isSkyTone);
     }
+
+    if (nextBtn) {
+      nextBtn.disabled = isLast;
+      nextBtn.classList.toggle("is-guiding", !isLast);
+      nextBtn.classList.toggle("is-gold", !isSkyTone);
+      nextBtn.classList.toggle("is-sky", isSkyTone);
+    }
+
+    if (scrollHint) {
+      scrollHint.hidden = isLast;
+    }
+
+    setScrollDownCoachVisible(isLast);
   };
 
   const updateBookPosition = () => {
@@ -117,11 +207,33 @@ function initStoryBook(): void {
 
   dotButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      dismissSwipeCoach();
       const idx = Number(btn.dataset.storyStop ?? "0");
       if (!Number.isNaN(idx)) {
         scrollToStop(idx);
       }
     });
+  });
+
+  prevBtn?.addEventListener("click", () => {
+    dismissSwipeCoach();
+    scrollToStop(activeStopIndex - 1);
+  });
+
+  nextBtn?.addEventListener("click", () => {
+    dismissSwipeCoach();
+    scrollToStop(activeStopIndex + 1);
+  });
+
+  scrollDownCoach?.addEventListener("click", () => {
+    dismissSwipeCoach();
+    const dateSection = document.getElementById("date-section");
+    if (dateSection) {
+      dateSection.scrollIntoView({ behavior: scrollBehavior, block: "start" });
+    } else {
+      const { sectionTop } = getSectionMetrics();
+      window.scrollTo({ top: sectionTop + section.offsetHeight, behavior: scrollBehavior });
+    }
   });
 
   attachStoryDragAndKeyboard({
@@ -130,6 +242,7 @@ function initStoryBook(): void {
     getMetrics: getSectionMetrics,
     getCurrentProgress: () => currentProgress,
     onDragProgress: (nextProgress) => {
+      dismissSwipeCoach();
       currentProgress = nextProgress;
       if (is3DActive && book3D) {
         book3D.setScrollProgress(nextProgress, true);
@@ -138,7 +251,10 @@ function initStoryBook(): void {
       }
       updateMarkersUI(nextProgress);
     },
-    onSnapToStop: scrollToStop,
+    onSnapToStop: (stopIndex) => {
+      dismissSwipeCoach();
+      scrollToStop(stopIndex);
+    },
   });
 
   window.addEventListener("scroll", requestUpdate, { passive: true });

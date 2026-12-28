@@ -21,7 +21,8 @@ export interface DoubleSidedCurlSheet {
 export interface OpeningPageState extends DoubleSidedCurlSheet {
   windowStart: number;
   windowEnd: number;
-  zOffset: number;
+  restZRight: number;
+  restZLeft: number;
 }
 
 export interface ScrollPageState extends DoubleSidedCurlSheet {
@@ -132,23 +133,20 @@ export function deformCurlSheet(
 }
 
 export function updateOpeningPageCurl(page: OpeningPageState, rawProgress: number): void {
-  if (rawProgress <= 0 || rawProgress >= 1) {
-    page.group.visible = false;
-    return;
-  }
-
-  page.group.visible = true;
-  const p = easeInOutCubic(rawProgress);
+  const p = easeInOutCubic(clamp01(rawProgress));
   const angle = -p * Math.PI;
   const curlAmp = Math.sin(p * Math.PI);
 
+  page.group.visible = true;
   page.group.rotation.y = angle;
-  page.group.position.set(0, 0, page.zOffset + curlAmp * 0.16);
+  page.group.position.set(0, 0, lerp(page.restZRight, page.restZLeft, p) + curlAmp * 0.21);
 
+  const archSign = 1 - 2 * p;
   deformCurlSheet(
     page,
     (u, v) =>
-      Math.sin(u * Math.PI) * 0.25 * curlAmp + (1 - v) * Math.pow(u, 1.4) * 0.18 * curlAmp
+      pageArchHeight(u) * archSign +
+      (Math.sin(u * Math.PI) * 0.24 + (1 - v) * Math.pow(u, 1.55) * 0.22) * curlAmp
   );
 }
 
@@ -173,32 +171,41 @@ export function updateScrollPageCurl(page: ScrollPageState, scrollProgress: numb
 
 export function updateSpineGeometry(
   spineMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>,
-  openFactor: number
+  coverAngle: number
 ): void {
   const pos = spineMesh.geometry.attributes.position as THREE.BufferAttribute;
   const uSegs = 12;
-  const halfDepth = SPINE_DEPTH / 2;
-  const backZ = -(HALF_THICK + COVER_THICK);
+  const R = HALF_THICK + COVER_THICK;
+  const openFactor = clamp01(-coverAngle / (Math.PI * 0.985));
+  const overlap = 0.032;
+
+  // P0 anchored cleanly inside back cover spine edge
+  const p0x = overlap;
+  const p0z = -R - 0.004;
+
+  // P2 anchored cleanly inside front cover spine edge under Three.js Y-rotation
+  const p2x = overlap * Math.cos(coverAngle) + R * Math.sin(coverAngle);
+  const p2z = -overlap * Math.sin(coverAngle) + R * Math.cos(coverAngle);
+
+  // Control point bowing smoothly along exterior hinge bisector
+  const halfAngle = coverAngle * 0.5;
+  const bulge = lerp(R * 0.92, R * 0.14, openFactor);
+  const midX = (p0x + p2x) * 0.5;
+  const midZ = (p0z + p2z) * 0.5;
+  const p1x = midX - Math.cos(halfAngle) * bulge;
+  const p1z = midZ + Math.sin(halfAngle) * bulge;
 
   for (let iy = 0; iy <= 1; iy++) {
     const y = iy === 0 ? COVER_H / 2 : -COVER_H / 2;
     for (let ix = 0; ix <= uSegs; ix++) {
       const u = ix / uSegs;
+      const inv = 1 - u;
       const idx = iy * (uSegs + 1) + ix;
 
-      const angle = u * Math.PI;
-      const closedX = -Math.sin(angle) * (halfDepth * 0.36);
-      const closedZ = -Math.cos(angle) * halfDepth;
+      const x = inv * inv * p0x + 2 * inv * u * p1x + u * u * p2x;
+      const z = inv * inv * p0z + 2 * inv * u * p1z + u * u * p2z;
 
-      const openX = (0.5 - u) * SPINE_DEPTH * 0.66;
-      const openZ = backZ - 0.008;
-
-      pos.setXYZ(
-        idx,
-        lerp(closedX, openX, openFactor),
-        y,
-        lerp(closedZ, openZ, openFactor)
-      );
+      pos.setXYZ(idx, x, y, z);
     }
   }
   pos.needsUpdate = true;

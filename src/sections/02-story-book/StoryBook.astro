@@ -3,6 +3,8 @@ import SectionHeader from "@shared/components/section-header/SectionHeader.astro
 import StoryBookCanvas from "./components/StoryBookCanvas.astro";
 import StoryBookFallbackSpread from "./components/StoryBookFallbackSpread.astro";
 import StoryBookDots from "./components/StoryBookDots.astro";
+import StorySwipeCoach from "./components/StorySwipeCoach.astro";
+import StorySkipButton from "./components/StorySkipButton.astro";
 import "./styles/story-book.css";
 
 const STORY_TITLE = "El Cuento de Nuestras Princesas";
@@ -45,7 +47,11 @@ const INVITE_CLOSING =
 			inviteClosing={INVITE_CLOSING}
 		/>
 
+		<StorySwipeCoach />
+
 		<StoryBookDots />
+
+		<StorySkipButton />
 	</div>
 </section>
 

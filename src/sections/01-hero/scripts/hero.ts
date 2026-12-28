@@ -79,25 +79,78 @@ function initHeroBook(): void {
     if (use3D && book3D) {
       heroSection.style.pointerEvents = "none";
 
-      // Fade out the CTA cue while the 3D book levels and opens
+      // Fade out the CTA cue and kill its float animation so it never reappears over the book
+      openBtn.classList.add("is-hiding");
       animate(
         openBtn,
         { opacity: [1, 0], y: [0, 14] },
-        { duration: 0.32, ease: "easeIn" }
-      );
+        { duration: 0.28, ease: "easeIn" }
+      ).finished.then(() => {
+        openBtn.hidden = true;
+        openBtn.style.opacity = "0";
+      });
 
       if (sparkleBurst) {
         animate(
           sparkleBurst,
           { opacity: [0, 0.32, 0], scale: [0.92, 1.12] },
-          { duration: 1.8, delay: 0.75, ease: "easeOut" }
+          { duration: 1.4, delay: 0.45, ease: "easeOut" }
         );
       }
 
-      await book3D.open();
+      const skipBtn = document.getElementById(
+        "story-skip-opening-btn"
+      ) as HTMLButtonElement | null;
+      let openingFinished = false;
+
+      const hideSkipButton = () => {
+        if (!skipBtn) return;
+        skipBtn.classList.remove("is-visible");
+        skipBtn.hidden = true;
+      };
+
+      const handleSkipClick = () => {
+        hideSkipButton();
+        book3D.skipOpening();
+      };
+
+      const skipRevealTimer = window.setTimeout(() => {
+        if (openingFinished || !skipBtn) return;
+        skipBtn.hidden = false;
+        window.requestAnimationFrame(() => {
+          if (!openingFinished) {
+            skipBtn.classList.add("is-visible");
+          }
+        });
+      }, 700);
+
+      skipBtn?.addEventListener("click", handleSkipClick, { once: true });
+
+      let revealPromise: Promise<void> | null = null;
+      const offApproaching = onAppEvent(
+        "xv:opening-approaching",
+        () => {
+          storySection?.classList.add("is-revealing-ui");
+          if (!revealPromise) {
+            revealPromise = runEnchantedInkReveal(storySection, true);
+          }
+        },
+        { once: true }
+      );
+
+      try {
+        await book3D.open();
+      } finally {
+        offApproaching();
+        openingFinished = true;
+        window.clearTimeout(skipRevealTimer);
+        skipBtn?.removeEventListener("click", handleSkipClick);
+        hideSkipButton();
+      }
 
       unlockStoryScroll();
-      await Promise.all([book3D.revealInk(), runEnchantedInkReveal(storySection, true)]);
+      await (revealPromise ?? runEnchantedInkReveal(storySection, true));
+      storySection?.classList.remove("is-revealing-ui");
       focusStoryHeading();
       return;
     }
@@ -108,6 +161,7 @@ function initHeroBook(): void {
     if (reducedMotion) {
       await animate(heroSection, { opacity: [1, 0] }, { duration: 0.25, ease: "easeOut" }).finished;
     } else {
+      openBtn.classList.add("is-hiding");
       animate(
         openBtn,
         { opacity: [1, 0], y: [0, 12] },

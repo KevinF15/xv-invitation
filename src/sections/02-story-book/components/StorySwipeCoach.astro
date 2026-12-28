@@ -1,0 +1,82 @@
+---
+---
+
+<div
+	id="story-swipe-coach"
+	hidden
+	aria-hidden="true"
+	class="story-swipe-coach absolute bottom-[17%] left-1/2 z-[16] pointer-events-none inline-flex items-center gap-2 rounded-full px-3.5 py-1.5"
+>
+	<svg
+		class="story-swipe-coach__svg shrink-0"
+		width="28"
+		height="20"
+		viewBox="0 0 28 20"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<path
+			class="story-swipe-coach__trail"
+			d="M23 10H7"
+			stroke="url(#storySwipeTrailGrad)"
+			stroke-width="2"
+			stroke-linecap="round"
+		/>
+		<path
+			class="story-swipe-coach__arrow"
+			d="M11 5.5L6.5 10L11 14.5"
+			stroke="#fde68a"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		/>
+		<circle class="story-swipe-coach__dot" cx="22" cy="10" r="3.4" fill="#fef3c7" />
+		<defs>
+			<linearGradient id="storySwipeTrailGrad" x1="23" y1="10" x2="7" y2="10" gradientUnits="userSpaceOnUse">
+				<stop stop-color="#f5c767" stop-opacity="0.95" />
+				<stop offset="1" stop-color="#f5c767" stop-opacity="0.1" />
+			</linearGradient>
+		</defs>
+	</svg>
+	<span class="font-serif italic text-[0.84rem] tracking-wide text-[#fef3c7]">Desliza</span>
+</div>
+
+<button
+	id="story-scroll-down-coach"
+	type="button"
+	hidden
+	aria-label="Bajar a la fecha mágica"
+	class="story-scroll-coach absolute bottom-[14%] left-1/2 z-[16] inline-flex flex-col items-center gap-1 rounded-full px-3 py-2.5 cursor-pointer"
+>
+	<span class="font-serif italic text-[0.82rem] leading-none tracking-wide text-[#e0f2fe]">Baja</span>
+	<svg
+		class="story-scroll-coach__svg shrink-0"
+		width="20"
+		height="28"
+		viewBox="0 0 20 28"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<path
+			d="M10 5V21"
+			stroke="url(#storyScrollTrailGrad)"
+			stroke-width="2"
+			stroke-linecap="round"
+		/>
+		<path
+			class="story-scroll-coach__arrow"
+			d="M5.5 17L10 21.5L14.5 17"
+			stroke="#bae6fd"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		/>
+		<circle class="story-scroll-coach__dot" cx="10" cy="6" r="3.2" fill="#e0f2fe" />
+		<defs>
+			<linearGradient id="storyScrollTrailGrad" x1="10" y1="5" x2="10" y2="21" gradientUnits="userSpaceOnUse">
+				<stop stop-color="#72ddf7" stop-opacity="0.95" />
+				<stop offset="1" stop-color="#72ddf7" stop-opacity="0.1" />
+			</linearGradient>
+		</defs>
+	</svg>
+</button>

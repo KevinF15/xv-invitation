@@ -6,6 +6,7 @@ export interface BookBootState {
 
 export interface Book3DController {
   open: () => Promise<void>;
+  skipOpening: () => void;
   revealInk: () => Promise<void>;
   snapToReading: (progress: number) => void;
   isReady: () => boolean;

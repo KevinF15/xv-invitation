@@ -1,4 +1,4 @@
-export const COVER_W = 2.04;
+export const COVER_W = 2.1;
 export const COVER_H = 2.96;
 export const COVER_THICK = 0.068;
 export const PAGE_W = 2.0;
@@ -8,8 +8,18 @@ export const SPINE_DEPTH = HALF_THICK * 2 + COVER_THICK * 2;
 export const BLOCK_SPINE_INSET = 0.028;
 
 export const LEVEL_DURATION = 0.35;
-export const OPEN_DURATION = 2.85;
+export const OPEN_DURATION = 12.5;
 export const INK_REVEAL_DURATION = 0.78;
+
+export const OPENING_TIMELINE = {
+  coverEnd: 1.7,
+  flip1Start: 3.9,
+  flip1End: 5.25,
+  flip2Start: 7.45,
+  flip2End: 8.8,
+  flip3Start: 11.0,
+  flip3End: 12.5,
+} as const;
 
 export const STORY_STOP_PROGRESS = [0, 1 / 3, 2 / 3, 1] as const;
 export const STORY_STOP_COUNT = STORY_STOP_PROGRESS.length;

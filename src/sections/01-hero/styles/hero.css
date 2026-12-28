@@ -69,6 +69,11 @@ html.has-book-3d .hero-book-fallback {
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
+.hero-open-cue.is-hiding {
+  animation: none !important;
+  pointer-events: none;
+}
+
 .hero-open-cue:hover,
 .hero-open-cue:active {
   transform: scale(1.03);

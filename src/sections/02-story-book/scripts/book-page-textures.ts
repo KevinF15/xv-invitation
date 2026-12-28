@@ -166,29 +166,19 @@ export function createFullPageIllustrationTexture(
   return texture;
 }
 
-export function createLeftPageInkTexture(
+function drawLeftPageStoryInk(
+  ctx: CanvasRenderingContext2D,
   storyTitle: string,
-  storyBody: string,
-  anisotropy: number
-): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = PAGE_CANVAS_W;
-  canvas.height = PAGE_CANVAS_H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    throw new Error("Could not create canvas for the left page ink layer.");
-  }
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
+  storyBody: string
+): void {
   // Wide safe zone respecting the left floral vine and right spine fold
   const leftEdge = 238;
   const rightEdge = 1054;
   const textWidth = rightEdge - leftEdge;
   const centerX = (leftEdge + rightEdge) / 2;
 
-  const titleFont = '400 54px "Cinzel Decorative", Georgia, serif';
-  const bodyFont = '600 49px "Cormorant Garamond", Georgia, serif';
+  const titleFont = '700 54px "Cinzel Decorative", Georgia, serif';
+  const bodyFont = '700 49px "Cormorant Garamond", Georgia, serif';
   const titleLineH = 72;
   const bodyLineH = 68;
   const dropBoxW = 146;
@@ -239,14 +229,16 @@ export function createLeftPageInkTexture(
 
   let y = Math.max(250, (PAGE_CANVAS_H - totalHeight) / 2);
 
-  // Ornamental heading
+  // Ornamental heading (multiply-blended into parchment with subtle stroke reinforcement)
   ctx.save();
+  ctx.globalCompositeOperation = "multiply";
   ctx.font = titleFont;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "rgba(52, 24, 75, 0.94)";
-  ctx.strokeStyle = "rgba(52, 24, 75, 0.32)";
-  ctx.lineWidth = 0.8;
+  ctx.fillStyle = "rgba(46, 20, 68, 0.96)";
+  ctx.strokeStyle = "rgba(46, 20, 68, 0.28)";
+  ctx.lineWidth = 0.75;
+  ctx.lineJoin = "round";
   for (const line of titleLines) {
     ctx.strokeText(line, centerX, y, textWidth);
     ctx.fillText(line, centerX, y, textWidth);
@@ -290,14 +282,20 @@ export function createLeftPageInkTexture(
 
   // Body copy wrapped around the drop cap
   ctx.save();
+  ctx.globalCompositeOperation = "multiply";
   ctx.font = bodyFont;
-  ctx.fillStyle = "rgba(38, 20, 16, 0.94)";
+  ctx.fillStyle = "rgba(34, 18, 14, 0.96)";
+  ctx.strokeStyle = "rgba(34, 18, 14, 0.28)";
+  ctx.lineWidth = 0.75;
+  ctx.lineJoin = "round";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   const wrapIndentX = dropBoxX + dropBoxW + 26;
   let drawY = dropBoxY - 4;
   for (const item of bodyLines) {
-    ctx.fillText(item.text, item.inDrop ? wrapIndentX : leftEdge, drawY);
+    const x = item.inDrop ? wrapIndentX : leftEdge;
+    ctx.strokeText(item.text, x, drawY);
+    ctx.fillText(item.text, x, drawY);
     drawY += bodyLineH;
   }
   ctx.restore();
@@ -311,6 +309,86 @@ export function createLeftPageInkTexture(
     "rgba(156, 111, 34, 0.6)",
     "diamond"
   );
+}
+
+export function createLeftPageInkTexture(
+  storyTitle: string,
+  storyBody: string,
+  anisotropy: number
+): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = PAGE_CANVAS_W;
+  canvas.height = PAGE_CANVAS_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Could not create canvas for the left page ink layer.");
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawLeftPageStoryInk(ctx, storyTitle, storyBody);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = anisotropy;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function createLeftPageFullTexture(
+  pageLeftImg: HTMLImageElement,
+  storyTitle: string,
+  storyBody: string,
+  anisotropy: number
+): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = PAGE_CANVAS_W;
+  canvas.height = PAGE_CANVAS_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Could not create canvas for the full left story page.");
+  }
+
+  ctx.fillStyle = "#f2e5cb";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(pageLeftImg, 0, 0, canvas.width, canvas.height);
+  drawBookGutterShadow(ctx, canvas.width, canvas.height, "right");
+  drawLeftPageStoryInk(ctx, storyTitle, storyBody);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = anisotropy;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function createSteppedPageEdgeTexture(anisotropy: number): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Could not create canvas for stepped page edge texture.");
+  }
+
+  ctx.fillStyle = "#efe1c4";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle vertical aged parchment shading across the fanned sheet surface
+  const shade = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  shade.addColorStop(0, "rgba(74, 48, 28, 0.34)");
+  shade.addColorStop(0.06, "rgba(182, 148, 98, 0.14)");
+  shade.addColorStop(0.5, "rgba(255, 248, 232, 0.16)");
+  shade.addColorStop(0.94, "rgba(182, 148, 98, 0.16)");
+  shade.addColorStop(1, "rgba(74, 48, 28, 0.38)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Delicate outer hairline edges so each stepped sheet reads crisply
+  ctx.fillStyle = "rgba(74, 48, 28, 0.45)";
+  ctx.fillRect(0, 0, 2, canvas.height);
+  ctx.fillRect(canvas.width - 2, 0, 2, canvas.height);
+  ctx.fillRect(0, 0, canvas.width, 2);
+  ctx.fillRect(0, canvas.height - 2, canvas.width, 2);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -404,8 +482,12 @@ export function createRightPageFullTexture(
 
   // Parents eyebrow copy
   ctx.font = bodyFont;
-  ctx.fillStyle = "rgba(26, 40, 62, 0.95)";
+  ctx.fillStyle = "rgba(22, 36, 58, 0.97)";
+  ctx.strokeStyle = "rgba(22, 36, 58, 0.28)";
+  ctx.lineWidth = 0.75;
+  ctx.lineJoin = "round";
   for (const line of parentsEyebrowLines) {
+    ctx.strokeText(line, centerX, y, innerW);
     ctx.fillText(line, centerX, y, innerW);
     y += bodyLineH;
   }
@@ -414,23 +496,35 @@ export function createRightPageFullTexture(
   y += gapAfterParentsEyebrow;
   if (hasStackedParents) {
     ctx.font = parentsFont;
-    ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
+    ctx.fillStyle = "rgba(15, 38, 66, 0.98)";
+    ctx.strokeStyle = "rgba(15, 38, 66, 0.3)";
+    ctx.lineWidth = 0.85;
+    ctx.strokeText(parentsFirst.toUpperCase(), centerX, y, innerW);
     ctx.fillText(parentsFirst.toUpperCase(), centerX, y, innerW);
 
     y += 54;
     ctx.font = parentsConjFont;
-    ctx.fillStyle = "rgba(86, 102, 126, 0.9)";
+    ctx.fillStyle = "rgba(72, 88, 112, 0.94)";
+    ctx.strokeStyle = "rgba(72, 88, 112, 0.28)";
+    ctx.lineWidth = 0.65;
+    ctx.strokeText(parentsConjunction.toUpperCase(), centerX, y, innerW);
     ctx.fillText(parentsConjunction.toUpperCase(), centerX, y, innerW);
 
     y += 54;
     ctx.font = parentsFont;
-    ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
+    ctx.fillStyle = "rgba(15, 38, 66, 0.98)";
+    ctx.strokeStyle = "rgba(15, 38, 66, 0.3)";
+    ctx.lineWidth = 0.85;
+    ctx.strokeText(parentsSecond.toUpperCase(), centerX, y, innerW);
     ctx.fillText(parentsSecond.toUpperCase(), centerX, y, innerW);
     y += 52;
   } else {
     ctx.font = parentsFont;
-    ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
+    ctx.fillStyle = "rgba(15, 38, 66, 0.98)";
+    ctx.strokeStyle = "rgba(15, 38, 66, 0.3)";
+    ctx.lineWidth = 0.85;
     for (const line of parentsNameLines) {
+      ctx.strokeText(line, centerX, y, innerW);
       ctx.fillText(line, centerX, y, innerW);
       y += parentsLineH;
     }
@@ -443,8 +537,11 @@ export function createRightPageFullTexture(
   // Invitation eyebrow copy
   y += gapAfterDivider;
   ctx.font = bodyFont;
-  ctx.fillStyle = "rgba(26, 40, 62, 0.95)";
+  ctx.fillStyle = "rgba(22, 36, 58, 0.97)";
+  ctx.strokeStyle = "rgba(22, 36, 58, 0.28)";
+  ctx.lineWidth = 0.75;
   for (const line of inviteEyebrowLines) {
+    ctx.strokeText(line, centerX, y, innerW);
     ctx.fillText(line, centerX, y, innerW);
     y += bodyLineH;
   }
@@ -454,7 +551,7 @@ export function createRightPageFullTexture(
   ctx.font = '400 100px "Great Vibes", cursive';
   ctx.fillStyle = "rgba(56, 26, 82, 0.98)";
   ctx.strokeStyle = "rgba(56, 26, 82, 0.45)";
-  ctx.lineWidth = 0.9;
+  ctx.lineWidth = 1.35;
   ctx.strokeText(twinFirst, centerX, y, innerW + 24);
   ctx.fillText(twinFirst, centerX, y, innerW + 24);
 
@@ -462,7 +559,7 @@ export function createRightPageFullTexture(
   ctx.font = '400 76px "Great Vibes", cursive';
   ctx.fillStyle = "rgba(138, 102, 42, 0.94)";
   ctx.strokeStyle = "rgba(138, 102, 42, 0.4)";
-  ctx.lineWidth = 0.7;
+  ctx.lineWidth = 1.0;
   ctx.strokeText("y", centerX, y);
   ctx.fillText("y", centerX, y);
 
@@ -470,7 +567,7 @@ export function createRightPageFullTexture(
   ctx.font = '400 100px "Great Vibes", cursive';
   ctx.fillStyle = "rgba(17, 42, 70, 0.98)";
   ctx.strokeStyle = "rgba(17, 42, 70, 0.45)";
-  ctx.lineWidth = 0.9;
+  ctx.lineWidth = 1.35;
   ctx.strokeText(twinSecond, centerX, y, innerW + 24);
   ctx.fillText(twinSecond, centerX, y, innerW + 24);
 
@@ -480,8 +577,11 @@ export function createRightPageFullTexture(
     drawBookOrnamentalDivider(ctx, centerX, y, 145, "rgba(86, 102, 126, 0.62)", "diamond");
     y += gapAfterClosingDivider;
     ctx.font = bodyFont;
-    ctx.fillStyle = "rgba(26, 40, 62, 0.95)";
+    ctx.fillStyle = "rgba(22, 36, 58, 0.97)";
+    ctx.strokeStyle = "rgba(22, 36, 58, 0.28)";
+    ctx.lineWidth = 0.75;
     for (const line of closingLines) {
+      ctx.strokeText(line, centerX, y, innerW);
       ctx.fillText(line, centerX, y, innerW);
       y += bodyLineH;
     }

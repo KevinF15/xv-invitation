@@ -12,6 +12,11 @@ import bookIllusRapunzel from "@assets/book_illus_rapunzel.jpeg";
 import bookIllusAlice from "@assets/book_illus_alice.jpeg";
 import bookIllusKingdomRapunzel from "@assets/book_illus_kingdom_rapunzel.jpeg";
 import bookIllusKingdomAlice from "@assets/book_illus_kingdom_alice.jpeg";
+import bookOpeningBabies from "@assets/book_opening_babies.jpeg";
+import bookOpeningChildArianna from "@assets/book_opening_child_arianna.jpeg";
+import bookOpeningChildArianny from "@assets/book_opening_child_arianny.jpeg";
+import bookOpeningXvArianna from "@assets/book_opening_xv_arianna.jpeg";
+import bookOpeningXvArianny from "@assets/book_opening_xv_arianny.jpeg";
 import { eventConfig } from "@config/event";
 
 interface Props {
@@ -43,6 +48,11 @@ const [
 	texIllusAlice,
 	texIllusKingdomRapunzel,
 	texIllusKingdomAlice,
+	texOpeningBabies,
+	texOpeningChildArianna,
+	texOpeningChildArianny,
+	texOpeningXvArianna,
+	texOpeningXvArianny,
 ] = await Promise.all([
 	getImage({ src: closedBookImg, width: 1000, format: "webp", quality: 88 }),
 	getImage({ src: royalCrestImg, width: 420, format: "webp", quality: 90 }),
@@ -56,6 +66,11 @@ const [
 	getImage({ src: bookIllusAlice, width: 900, format: "webp", quality: 86 }),
 	getImage({ src: bookIllusKingdomRapunzel, width: 900, format: "webp", quality: 86 }),
 	getImage({ src: bookIllusKingdomAlice, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookOpeningBabies, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookOpeningChildArianna, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookOpeningChildArianny, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookOpeningXvArianna, width: 900, format: "webp", quality: 86 }),
+	getImage({ src: bookOpeningXvArianny, width: 900, format: "webp", quality: 86 }),
 ]);
 ---
 
@@ -75,6 +90,11 @@ const [
 	data-illus-alice={texIllusAlice.src}
 	data-illus-kingdom-rapunzel={texIllusKingdomRapunzel.src}
 	data-illus-kingdom-alice={texIllusKingdomAlice.src}
+	data-opening-babies={texOpeningBabies.src}
+	data-opening-child-arianna={texOpeningChildArianna.src}
+	data-opening-child-arianny={texOpeningChildArianny.src}
+	data-opening-xv-arianna={texOpeningXvArianna.src}
+	data-opening-xv-arianny={texOpeningXvArianny.src}
 	data-cover-title="XV AÑOS"
 	data-cover-names={eventConfig.twins.shortPair}
 	data-story-title={storyTitle}

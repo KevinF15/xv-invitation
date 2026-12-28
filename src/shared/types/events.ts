@@ -3,6 +3,7 @@ export interface AppEventMap {
   "xv:book-3d-progress": { progress: number };
   "xv:book-3d-state": { ready: boolean };
   "xv:open-book": { deferButtonReveal: boolean };
+  "xv:opening-approaching": undefined;
   "xv:story-revealed": undefined;
   "xv:story-restored": undefined;
 }

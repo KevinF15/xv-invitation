@@ -27,6 +27,11 @@ export function readBookTextureUrls(canvas: HTMLCanvasElement): BookTextureUrls 
     illusAlice,
     illusKingdomRapunzel,
     illusKingdomAlice,
+    openingBabies,
+    openingChildArianna,
+    openingChildArianny,
+    openingXvArianna,
+    openingXvArianny,
     coverTitle,
     coverNames,
     storyTitle,
@@ -54,7 +59,12 @@ export function readBookTextureUrls(canvas: HTMLCanvasElement): BookTextureUrls 
     !illusRapunzel ||
     !illusAlice ||
     !illusKingdomRapunzel ||
-    !illusKingdomAlice
+    !illusKingdomAlice ||
+    !openingBabies ||
+    !openingChildArianna ||
+    !openingChildArianny ||
+    !openingXvArianna ||
+    !openingXvArianny
   ) {
     return null;
   }
@@ -72,6 +82,11 @@ export function readBookTextureUrls(canvas: HTMLCanvasElement): BookTextureUrls 
     illusAlice,
     illusKingdomRapunzel,
     illusKingdomAlice,
+    openingBabies,
+    openingChildArianna,
+    openingChildArianny,
+    openingXvArianna,
+    openingXvArianny,
     coverTitle: coverTitle || "XV AÑOS",
     coverNames: coverNames || "Arianna y Arianny",
     storyTitle: storyTitle || "Dos historias, un mismo capítulo",
